@@ -1,0 +1,83 @@
+import { customElement, state } from 'lit/decorators.js';
+import { html, LitElement } from 'lit';
+import { router } from '@stores/router.js';
+import '@lib/components/Menu.js';
+import { createMenu } from '@stores/menu.js';
+import logo from '@stores/img/simplo.png';
+import type { MenuGroup } from '@lib/components/Menu.js';
+import { config } from '@stores/config.js';
+
+@customElement('x-app')
+export class XApp extends LitElement {
+  @state()
+  private page?: HTMLElement = router.ctx.element;
+
+  @state()
+  private menu: MenuGroup[] = createMenu();
+
+  protected createRenderRoot(): HTMLElement | DocumentFragment {
+    return this;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+
+    document.addEventListener('i18n-locale', () => {
+      this.menu = createMenu();
+    });
+
+    document.addEventListener('router-dispatch', () => {
+      this.page = router.ctx.element;
+    });
+  }
+
+  protected render(): unknown {
+    return html`
+      <style>
+        [layout=full] nav {
+          display: none;
+        }
+
+        @media only screen and (min-width: 992px) {
+          x-app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+          }
+
+          x-app > nav {
+            position: relative;
+            width: 280px;
+            flex-basis: 280px;
+            overflow-y: auto;
+          }
+
+          x-app > main {
+            flex: 1;
+            overflow-y: auto;
+          }
+        }
+
+        @media(max-width:767px) {
+          x-app > nav {
+            border: 0;
+          }
+        }
+      </style>
+
+      <nav class="border-end bg-body-tertiary">
+        <div class="p-3 pb-0">
+          <img src="${logo}" alt="Simplo" style="max-height: 36px">
+          <span class="text-danger small">
+            ${config.dev ? 'dev' : ''}
+          </span>
+        </div>
+        <c-menu .groups=${this.menu}></c-menu>
+      </nav>
+
+      <main>
+        ${this.page}
+      </main>
+    `;
+  }
+}
