@@ -1,0 +1,34 @@
+{
+  "name": "ap-ipms",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "lint": "wireit",
+    "format": "biome format"
+  },
+  "wireit": {
+    "lint": {
+      "command": "biome lint --colors=force && pnpm -r lint",
+      "files": ["**/*.ts", "tsconfig.json"]
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@ngneat/falso": "^7.2.0",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "@vitest/coverage-v8": "^2.1.3",
+    "oxlint": "0.10.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vite-plugin-pwa": "^0.20.5",
+    "vite-tsconfig-paths": "^5.0.1",
+    "vitest": "^2.1.3",
+    "wireit": "^0.14.9"
+  }
+}
