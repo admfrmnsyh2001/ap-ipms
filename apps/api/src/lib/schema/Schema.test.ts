@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Schema } from './Schema.js';
 import { Collection } from './Collection.js';
-import { SchemaIndex } from './SchemaIndex.js';
 
 describe('Schema', () => {
   describe('#collection()', () => {
