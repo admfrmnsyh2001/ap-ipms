@@ -7,7 +7,7 @@ describe('Collection', () => {
     it('return field', () => {
       const collection = new Collection({
         name: 'foo',
-        fields: [{ name: 'id', type: 'int' }],
+        fields: [{ name: 'id', type: 'integer' }],
       });
 
       expect(collection.field('id')).instanceOf(Field);

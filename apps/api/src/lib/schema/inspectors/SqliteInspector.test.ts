@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import knex from 'knex';
-import { SqliteAdapter } from './SqliteAdapter.js';
+import { SqliteInspector } from './SqliteInspector.js';
 import type { FieldType } from '../FieldType.js';
 
-describe('SqliteAdapter', () => {
+describe('SqliteInspector', () => {
   describe('#inspect()', () => {
     it('detect collections', async () => {
       const db = testDB();
@@ -16,7 +16,7 @@ describe('SqliteAdapter', () => {
         table.string('field');
       });
 
-      const adapter = new SqliteAdapter(db);
+      const adapter = new SqliteInspector(db);
       const schema = await adapter.inspect();
       expect(schema.collectionNames).toEqual(['tbl1', 'tbl2']);
 
@@ -29,16 +29,16 @@ describe('SqliteAdapter', () => {
         create: (table: knex.Knex.CreateTableBuilder) => unknown;
         type: FieldType;
       }[] = [
-        { create: (table) => table.increments('id'), type: 'int' },
-        { create: (table) => table.bigIncrements('id'), type: 'int' },
+        { create: (table) => table.increments('id'), type: 'integer' },
+        { create: (table) => table.bigIncrements('id'), type: 'integer' },
         { create: (table) => table.string('id').notNullable().primary(), type: 'string' },
-        { create: (table) => table.bigint('id').notNullable().primary(), type: 'int' },
+        { create: (table) => table.bigint('id').notNullable().primary(), type: 'integer' },
       ];
 
       for (const t of tests) {
         const db = testDB();
         await db.schema.createTable('tbl', t.create);
-        const adapter = new SqliteAdapter(db);
+        const adapter = new SqliteInspector(db);
         const schema = await adapter.inspect();
         const field = schema.collection('tbl').field('id');
         expect(field.name).toStrictEqual('id');
@@ -53,23 +53,23 @@ describe('SqliteAdapter', () => {
       const db = testDB();
 
       const tests: [string, FieldType][] = [
-        ['integer', 'int'],
-        ['bigInteger', 'int'],
-        ['tinyint', 'int'],
-        ['smallint', 'int'],
-        ['mediumint', 'int'],
-        ['bigint', 'int'],
+        ['integer', 'integer'],
+        ['bigInteger', 'integer'],
+        ['tinyint', 'integer'],
+        ['smallint', 'integer'],
+        ['mediumint', 'integer'],
+        ['bigint', 'integer'],
         ['text', 'text'],
         ['string', 'string'],
         ['float', 'float'],
         ['double', 'float'],
         ['decimal', 'float'],
-        ['boolean', 'bool'],
+        ['boolean', 'boolean'],
         ['date', 'date'],
         ['datetime', 'datetime'],
         ['time', 'time'],
         ['timestamp', 'datetime'],
-        ['binary', 'blob'],
+        ['binary', 'binary'],
         ['json', 'json'],
         ['jsonb', 'json'],
         ['uuid', 'string'],
@@ -84,7 +84,7 @@ describe('SqliteAdapter', () => {
         }
       });
 
-      const adapter = new SqliteAdapter(db);
+      const adapter = new SqliteInspector(db);
       const schema = await adapter.inspect();
       const collection = schema.collection('tbl');
 
@@ -109,7 +109,7 @@ describe('SqliteAdapter', () => {
         table.string('name').notNullable();
       });
 
-      const adapter = new SqliteAdapter(db);
+      const adapter = new SqliteInspector(db);
       const schema = await adapter.inspect();
       const field = schema.collection('user').field('role_id');
       expect(field.relation?.collection).toStrictEqual('role');

@@ -6,7 +6,7 @@ describe('Schema', () => {
   describe('#collection()', () => {
     it('it return collection', () => {
       const schema = new Schema({
-        collections: [{ name: 'foo', fields: [{ name: 'id', type: 'int' }] }],
+        collections: [{ name: 'foo', fields: [{ name: 'id', type: 'integer' }] }],
       });
 
       expect(schema.collection('foo')).instanceOf(Collection);
@@ -18,15 +18,15 @@ describe('Schema', () => {
     it('add and remove collection', () => {
       const schema1 = new Schema({
         collections: [
-          { name: 'foo', fields: [{ name: 'id', type: 'int' }] },
-          { name: 'bar', fields: [{ name: 'id', type: 'int' }] },
+          { name: 'foo', fields: [{ name: 'id', type: 'integer' }] },
+          { name: 'bar', fields: [{ name: 'id', type: 'integer' }] },
         ],
       });
 
       const schema2 = new Schema({
         collections: [
-          { name: 'foo', fields: [{ name: 'id', type: 'int' }] },
-          { name: 'baz', fields: [{ name: 'id', type: 'int' }] },
+          { name: 'foo', fields: [{ name: 'id', type: 'integer' }] },
+          { name: 'baz', fields: [{ name: 'id', type: 'integer' }] },
         ],
       });
 
@@ -77,7 +77,7 @@ describe('Schema', () => {
       collections: [
         {
           name: 'foo',
-          fields: [{ name: 'id', type: 'int' }],
+          fields: [{ name: 'id', type: 'integer' }],
         },
       ],
     });

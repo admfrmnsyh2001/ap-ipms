@@ -1,1 +1,11 @@
-export type FieldType = 'string' | 'text' | 'bool' | 'blob' | 'int' | 'float' | 'datetime' | 'date' | 'time' | 'json';
+export type FieldType =
+  | 'string'
+  | 'text'
+  | 'boolean'
+  | 'binary'
+  | 'integer'
+  | 'float'
+  | 'datetime'
+  | 'date'
+  | 'time'
+  | 'json';

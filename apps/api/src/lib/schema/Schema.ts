@@ -31,7 +31,7 @@ export class Schema {
 
     for (const name of collectionNames) {
       if (!this.hasCollection(name)) {
-        diffs.push(new AddCollection(schema.collection(name).info()));
+        diffs.push(new AddCollection(schema.collection(name)));
         continue;
       }
 
@@ -57,5 +57,11 @@ export class Schema {
     }
 
     return collection;
+  }
+
+  toJSON(): SchemaInfo {
+    return {
+      collections: this.collectionNames.map((name) => this.collection(name).toJSON()),
+    };
   }
 }

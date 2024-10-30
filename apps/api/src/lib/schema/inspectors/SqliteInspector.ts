@@ -1,11 +1,16 @@
-import type { Knex } from 'knex';
-import type { Adapter } from '../Adapter.js';
+import type knex from 'knex';
+import type { SchemaInspector } from '../SchemaInspector.js';
 import { Schema } from '../Schema.js';
 import type { CollectionInfo } from '../Collection.js';
 import type { FieldInfo } from '../Field.js';
 import type { FieldType } from '../FieldType.js';
 import type { SchemaIndexInfo } from '../SchemaIndex.js';
 import type { RelationConstraint } from '../Relation.js';
+
+interface RawTable {
+  name: string;
+  sql: string;
+}
 
 interface RawColumn {
   cid: number;
@@ -17,6 +22,14 @@ interface RawColumn {
   pk: 0 | 1;
 }
 
+interface RawIndex {
+  name: string;
+  unique: 0 | 1;
+  origin: string;
+  partial: number;
+  columns: string[];
+}
+
 interface RawForeignKey {
   table: string;
   from: string;
@@ -25,23 +38,23 @@ interface RawForeignKey {
   on_delete: string;
 }
 
-export class SqliteAdapter implements Adapter {
-  constructor(private readonly db: Knex) {}
+export class SqliteInspector implements SchemaInspector {
+  constructor(private readonly db: knex.Knex) {}
 
   async inspect(includes?: string[]): Promise<Schema> {
     const collections: CollectionInfo[] = [];
 
-    const tableNames = await this.getRawTableNames();
-    for (const tableName of tableNames) {
-      if (includes && !includes.includes(tableName)) {
+    const tables = await this.getRawTables();
+    for (const table of tables) {
+      if (includes && !includes.includes(table.name)) {
         continue;
       }
 
       const fields: FieldInfo[] = [];
 
-      const foreignKeys = await this.getRawForeignKeys(tableName);
+      const foreignKeys = await this.getRawForeignKeys(table.name);
 
-      const columns = await this.getRawColumns(tableName);
+      const columns = await this.getRawColumns(table.name);
       for (const column of columns) {
         const field: FieldInfo = {
           name: column.name,
@@ -64,16 +77,17 @@ export class SqliteAdapter implements Adapter {
       }
 
       const collection: CollectionInfo = {
-        name: tableName,
+        name: table.name,
         fields,
       };
 
-      const rawIndexes = await this.getIndexes(tableName);
+      const rawIndexes = await this.getRawIndexes(table.name);
       if (rawIndexes.length) {
         const indexes: SchemaIndexInfo[] = [];
         for (const rawIndex of rawIndexes) {
           indexes.push({
-            fields: rawIndex.info.map((i) => i.name),
+            unique: Boolean(rawIndex.unique),
+            fields: rawIndex.columns,
           });
         }
         collection.indexes = indexes;
@@ -85,19 +99,20 @@ export class SqliteAdapter implements Adapter {
     return new Schema({ collections });
   }
 
-  private async getIndexes(tableName: string) {
-    const indexList = await this.db.raw<{ name: string; unique: boolean }[]>('PRAGMA index_list(??)', tableName);
+  private async getRawIndexes(tableName: string) {
+    const indexes = await this.db.raw<RawIndex[]>('PRAGMA index_list(??)', tableName);
 
-    const indexInfoList = await Promise.all(
-      indexList.map((index) =>
-        this.db.raw<{ seqno: number; cid: number; name: string }[]>('PRAGMA index_info(??)', index.name),
-      ),
+    await Promise.all(
+      indexes.map(async (index) => {
+        const infos = await this.db.raw<{ seqno: number; cid: number; name: string }[]>(
+          'PRAGMA index_info(??)',
+          index.name,
+        );
+        index.columns = infos.map((info) => info.name);
+      }),
     );
 
-    return indexList.map((idx, i) => ({
-      ...idx,
-      info: indexInfoList[i],
-    }));
+    return indexes;
   }
 
   private async getRawForeignKeys(tableName: string): Promise<RawForeignKey[]> {
@@ -110,29 +125,29 @@ export class SqliteAdapter implements Adapter {
     return columns;
   }
 
-  private async getRawTableNames(): Promise<string[]> {
+  private async getRawTables(): Promise<RawTable[]> {
     const tables = await this.db
       .select('name', 'sql')
       .from('sqlite_master')
       .where('type', 'table')
       .andWhereRaw(`name NOT LIKE 'sqlite_%'`);
 
-    return tables.map((table) => table.name);
+    return tables;
   }
 }
 
 const TYPES: Record<string, FieldType> = {
   varchar: 'string',
-  integer: 'int',
-  bigint: 'int',
-  tinyint: 'int',
+  integer: 'integer',
+  bigint: 'integer',
+  tinyint: 'integer',
   text: 'text',
   float: 'float',
-  boolean: 'bool',
+  boolean: 'boolean',
   date: 'date',
   datetime: 'datetime',
   time: 'time',
-  blob: 'blob',
+  blob: 'binary',
   json: 'json',
   char: 'string',
 };

@@ -2,6 +2,7 @@ import type { Diff } from './Diff.js';
 import { AddField } from './diffs/AddField.js';
 import { AddIndex } from './diffs/AddIndex.js';
 import { AlterField } from './diffs/AlterField.js';
+import { AlterRelation } from './diffs/AlterRelation.js';
 import { RemoveField } from './diffs/RemoveField.js';
 import { RemoveIndex } from './diffs/RemoveIndex.js';
 import { Field, type FieldInfo } from './Field.js';
@@ -82,7 +83,7 @@ export class Collection {
     const fieldNames = unionNames(this.fieldNames, collection.fieldNames);
     for (const name of fieldNames) {
       if (!this.fieldNames.includes(name)) {
-        diffs.push(new AddField(collection.name, collection.field(name).info()));
+        diffs.push(new AddField(collection.name, collection.field(name)));
         continue;
       }
 
@@ -91,32 +92,37 @@ export class Collection {
         continue;
       }
 
-      const field = collection.field(name);
-      if (!this.field(name).equals(field)) {
-        diffs.push(new AlterField(collection.name, field.info()));
+      const ownField = this.field(name);
+      const otherField = collection.field(name);
+      if (!ownField.equals(otherField)) {
+        diffs.push(new AlterField(collection.name, otherField));
+      }
+
+      if (ownField.relation?.hashCode !== otherField.relation?.hashCode) {
+        diffs.push(new AlterRelation(collection.name, name, otherField.relation));
       }
     }
 
     const indexNames = unionNames(this.indexNames, collection.indexNames);
     for (const name of indexNames) {
       if (!this.indexNames.includes(name)) {
-        diffs.push(new AddIndex(collection.name, collection.index(name).info()));
+        diffs.push(new AddIndex(collection.name, collection.index(name)));
       }
 
       if (!collection.indexNames.includes(name)) {
-        diffs.push(new RemoveIndex(collection.name, this.index(name).info()));
+        diffs.push(new RemoveIndex(collection.name, this.index(name)));
       }
     }
 
     return diffs;
   }
 
-  info(): CollectionInfo {
+  toJSON(): CollectionInfo {
     return {
       name: this.name,
       singleton: this.singleton,
-      fields: this.fieldNames.map((name) => this.field(name).info()),
-      indexes: this.indexNames.map((name) => this.index(name).info()),
+      fields: this.fieldNames.map((name) => this.field(name).toJSON()),
+      indexes: this.indexNames.map((name) => this.index(name).toJSON()),
     };
   }
 }

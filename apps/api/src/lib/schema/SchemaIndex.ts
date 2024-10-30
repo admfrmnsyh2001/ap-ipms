@@ -18,7 +18,7 @@ export class SchemaIndex {
     this.fields = info.fields;
   }
 
-  info(): SchemaIndexInfo {
+  toJSON(): SchemaIndexInfo {
     return { ...this };
   }
 }

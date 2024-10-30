@@ -5,6 +5,6 @@ export class RemoveField implements Diff {
 
   constructor(
     readonly collection: string,
-    readonly name: string,
+    readonly field: string,
   ) {}
 }
