@@ -8,6 +8,9 @@ import { schema } from '@stores/schema.js';
 import { SqliteInspector } from '@lib/schema/inspectors/SqliteInspector.js';
 import { DiffApplier } from '@lib/schema/DiffApplier.js';
 import { KnexDiffAdapter } from '@lib/schema/diffAdapters/KnexDiffAdapter.js';
+import { crud } from './lib/crud/crud.js';
+import { crudManager } from '@stores/crudManager.js';
+import { errorHandler } from './lib/crud/errorHandler.js';
 
 const debug = debugModule('api:-');
 debug.enabled = true;
@@ -31,6 +34,17 @@ await applier.apply(diffs);
 
 const app = new Koa();
 app.use(cors());
+app.use(async (ctx, next) => {
+  const startTime = new Date();
+  try {
+    await next();
+  } finally {
+    const delta = new Date().getTime() - startTime.getTime();
+    debug(ctx.status, ctx.method, ctx.url, `${delta}ms`);
+  }
+});
+app.use(errorHandler());
+app.use(crud({ crudManager: crudManager }));
 
 const server = new http.Server(app.callback());
 

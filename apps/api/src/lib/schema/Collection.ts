@@ -125,4 +125,12 @@ export class Collection {
       indexes: this.indexNames.map((name) => this.index(name).toJSON()),
     };
   }
+
+  primaryKey(): string {
+    const key = this.fieldNames.find((name) => this.field(name).primary);
+    if (!key) {
+      throw new Error('undefined primary key');
+    }
+    return key;
+  }
 }
