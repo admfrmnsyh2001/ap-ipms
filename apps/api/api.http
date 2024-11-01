@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:3000/api
+
+### Search users
+GET {{baseUrl}}/user
+
+### Add user
+POST {{baseUrl}}/user
+
+{
+  "username": "admin",
+  "email": "admin@simplo.id",
+  "password": "1",
+  "role": 1
+}
+
+### Get user
+GET {{baseUrl}}/user/1
+
+### Update user
+PATCH {{baseUrl}}/user/1
+
+{
+  "password": "2"
+}
+
+### Delete user
+DELETE {{baseUrl}}/user/2
+
+### Search roles
+GET {{baseUrl}}/role
+
+### Add role
+POST {{baseUrl}}/role
+
+{
+  "name": "user"
+}

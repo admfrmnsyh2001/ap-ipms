@@ -7,9 +7,9 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "test": "vitest run",
+    "dev:clean": "rm -rf database/data.db",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:cover": "vitest run --coverage",
     "lint": "tsc --pretty --noEmit"
   },
   "keywords": [],

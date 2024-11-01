@@ -9,7 +9,8 @@ import { SqliteInspector } from '@lib/schema/inspectors/SqliteInspector.js';
 import { DiffApplier } from '@lib/schema/DiffApplier.js';
 import { KnexDiffAdapter } from '@lib/schema/diffAdapters/KnexDiffAdapter.js';
 import { crud } from './lib/crud/crud.js';
-import { crudManager } from '@stores/crudManager.js';
+import { crudService } from '@stores/crudService.js';
+import { eventDispatcher } from '@stores/eventDispatcher.js';
 import { errorHandler } from './lib/crud/errorHandler.js';
 
 const debug = debugModule('api:-');
@@ -24,14 +25,6 @@ const applier = new DiffApplier(new KnexDiffAdapter(db));
 // console.log(diffs);
 await applier.apply(diffs);
 
-// process.on('SIGTERM', () => {
-//   console.log('SIGTERM signal received.');
-// });
-
-// process.on('SIGINT', () => {
-//   console.log('SIGINT signal received.');
-// });
-
 const app = new Koa();
 app.use(cors());
 app.use(async (ctx, next) => {
@@ -44,8 +37,24 @@ app.use(async (ctx, next) => {
   }
 });
 app.use(errorHandler());
-app.use(crud({ crudManager: crudManager }));
+app.use(crud(crudService));
 
 const server = new http.Server(app.callback());
 
 server.listen(config.port, () => debug(`listening at http://localhost:${config.port}`));
+
+async function gracefulShutdown(timeout = 5000) {
+  debug('shutting down gracefully...');
+
+  setTimeout(() => {
+    debug('force shutting down...');
+    process.exit(1);
+  }, timeout);
+
+  await new Promise((resolve) => server.close(resolve));
+
+  process.exit(0);
+}
+
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGINT', gracefulShutdown);

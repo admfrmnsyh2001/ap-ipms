@@ -99,7 +99,7 @@ export class SqliteInspector implements SchemaInspector {
     return new Schema({ collections });
   }
 
-  private async getRawIndexes(tableName: string) {
+  async getRawIndexes(tableName: string) {
     const indexes = await this.db.raw<RawIndex[]>('PRAGMA index_list(??)', tableName);
 
     await Promise.all(
@@ -115,17 +115,17 @@ export class SqliteInspector implements SchemaInspector {
     return indexes;
   }
 
-  private async getRawForeignKeys(tableName: string): Promise<RawForeignKey[]> {
+  async getRawForeignKeys(tableName: string): Promise<RawForeignKey[]> {
     const foreignKeys = await this.db.raw<RawForeignKey[]>('PRAGMA foreign_key_list(??)', tableName);
     return foreignKeys;
   }
 
-  private async getRawColumns(tableName: string): Promise<RawColumn[]> {
+  async getRawColumns(tableName: string): Promise<RawColumn[]> {
     const columns = await this.db.raw<RawColumn[]>('PRAGMA table_xinfo(??)', tableName);
     return columns;
   }
 
-  private async getRawTables(): Promise<RawTable[]> {
+  async getRawTables(): Promise<RawTable[]> {
     const tables = await this.db
       .select('name', 'sql')
       .from('sqlite_master')
@@ -133,6 +133,14 @@ export class SqliteInspector implements SchemaInspector {
       .andWhereRaw(`name NOT LIKE 'sqlite_%'`);
 
     return tables;
+  }
+
+  async getRawTable(name: string): Promise<RawTable> {
+    const table = (await this.getRawTables()).find((table) => table.name === name);
+    if (!table) {
+      throw new Error('table not found');
+    }
+    return table;
   }
 }
 

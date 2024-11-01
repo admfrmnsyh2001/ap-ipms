@@ -1,64 +1,48 @@
 import type { Middleware } from 'koa';
 import Router from 'koa-tree-router';
-import type { CrudManager } from './CrudManager.js';
+import type { CrudService } from './CrudService.js';
 import { parseBody } from './parseBody.js';
 
-export interface CrudOpts {
-  crudManager: CrudManager;
-  basePath?: string;
-}
-
-export function crud({ crudManager, basePath = '/api' }: CrudOpts): Middleware {
+export function crud(crudService: CrudService, basePath = '/api'): Middleware {
   const router = new Router();
   const group = router.newGroup(basePath);
 
-  group.get('/:collection', async (ctx) => {
-    const repository = crudManager.getRepository(ctx.params.collection);
-    const entities = await repository.search();
+  group.use(async (ctx, next) => {
+    crudService.assertCollection(ctx.params.collection);
 
-    ctx.body = entities;
+    await next();
+  });
+
+  group.get('/:collection', async (ctx) => {
+    const rows = await crudService.search(ctx.params.collection);
+    ctx.status = 200;
+    ctx.body = rows;
   });
 
   group.post('/:collection', async (ctx) => {
-    const repository = crudManager.getRepository(ctx.params.collection);
-    const mapper = crudManager.getMapper(ctx.params.collection);
-
     const body = await parseBody(ctx);
-    const entity = mapper.fromDto(body);
-
-    await repository.add(entity);
-
+    await crudService.create(ctx.params.collection, body);
     ctx.status = 201;
+    ctx.body = {};
   });
 
-  group.get('/:collection/:pk', async (ctx) => {
-    const repository = crudManager.getRepository(ctx.params.collection);
-    const entity = await repository.get(ctx.params.pk);
-
-    ctx.body = entity;
+  group.get('/:collection/:key', async (ctx) => {
+    const row = await crudService.read(ctx.params.collection, ctx.params.key);
+    ctx.status = 200;
+    ctx.body = row;
   });
 
-  group.patch('/:collection/:pk', async (ctx) => {
-    const repository = crudManager.getRepository(ctx.params.collection);
-    const mapper = crudManager.getMapper(ctx.params.collection);
-
-    const entity = await repository.get(ctx.params.pk);
-
+  group.patch('/:collection/:key', async (ctx) => {
     const body = await parseBody(ctx);
-    mapper.patch(entity, body);
-
-    await repository.update(entity);
-
-    ctx.body = entity;
+    await crudService.update(ctx.params.collection, ctx.params.key, body);
+    ctx.status = 200;
+    ctx.body = {};
   });
 
-  group.delete('/:collection/:pk', async (ctx) => {
-    const repository = crudManager.getRepository(ctx.params.collection);
-    const entity = await repository.get(ctx.params.pk);
-
-    await repository.remove(entity);
-
-    ctx.body = entity;
+  group.delete('/:collection/:key', async (ctx) => {
+    await crudService.delete(ctx.params.collection, ctx.params.key);
+    ctx.status = 200;
+    ctx.body = {};
   });
 
   const routes = router.routes();

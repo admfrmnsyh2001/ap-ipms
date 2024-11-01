@@ -7,11 +7,12 @@ import { Collection } from '../Collection.js';
 import { AddField } from '../diffs/AddField.js';
 import { AddIndex } from '../diffs/AddIndex.js';
 import { SchemaIndex } from '../SchemaIndex.js';
-import { SchemaInspector } from 'knex-schema-inspector';
 import { AlterField } from '../diffs/AlterField.js';
 import { RemoveCollection } from '../diffs/RemoveCollection.js';
 import { RemoveField } from '../diffs/RemoveField.js';
 import { RemoveIndex } from '../diffs/RemoveIndex.js';
+import { SqliteInspector } from '../inspectors/SqliteInspector.js';
+import { Relation } from '../Relation.js';
 
 describe('KnexApplier', () => {
   describe('#applyAddCollection', () => {
@@ -28,8 +29,8 @@ describe('KnexApplier', () => {
         ),
       );
 
-      const inspector = SchemaInspector(db);
-      expect(await inspector.tableInfo('foo')).toBeTruthy();
+      const inspector = new SqliteInspector(db);
+      expect(await inspector.getRawTable('foo')).toBeTruthy();
     });
   });
 
@@ -52,8 +53,8 @@ describe('KnexApplier', () => {
         ),
       );
 
-      const inspector = SchemaInspector(db);
-      expect((await inspector.tableInfo('foo')).sql).toMatch(/bar/);
+      const inspector = new SqliteInspector(db);
+      expect((await inspector.getRawTable('foo')).sql).toMatch(/bar/);
     });
   });
 
@@ -77,9 +78,9 @@ describe('KnexApplier', () => {
         ),
       );
 
-      const inspector = SchemaInspector(db);
-      const info = (await inspector.columnInfo()).find((info) => info.name === 'code');
-      expect(info?.is_unique).toStrictEqual(true);
+      const inspector = new SqliteInspector(db);
+      const indexes = await inspector.getRawIndexes('foo');
+      expect(indexes[0].unique).toStrictEqual(1);
     });
   });
 
@@ -104,10 +105,11 @@ describe('KnexApplier', () => {
         ),
       );
 
-      const inspector = SchemaInspector(db);
-      const info = (await inspector.columnInfo()).find((info) => info.name === 'code');
-      expect(info?.data_type).toStrictEqual('integer');
-      expect(info?.is_nullable).toStrictEqual(false);
+      const inspector = new SqliteInspector(db);
+      const fields = await inspector.getRawColumns('foo');
+      const field = fields.find((field) => field.name === 'code');
+      expect(field?.type?.toLowerCase()).toStrictEqual('integer');
+      expect(field?.notnull).toStrictEqual(1);
     });
   });
 
@@ -123,8 +125,8 @@ describe('KnexApplier', () => {
       const adapter = new KnexDiffAdapter(db);
       await adapter.applyRemoveCollection(new RemoveCollection('foo'));
 
-      const inspector = SchemaInspector(db);
-      expect(await inspector.hasTable('foo')).toStrictEqual(false);
+      const inspector = new SqliteInspector(db);
+      await expect(() => inspector.getRawTable('foo')).rejects.toThrow();
     });
   });
 
@@ -140,8 +142,8 @@ describe('KnexApplier', () => {
       const adapter = new KnexDiffAdapter(db);
       await adapter.applyRemoveField(new RemoveField('foo', 'code'));
 
-      const inspector = SchemaInspector(db);
-      expect((await inspector.columnInfo('foo')).length).toStrictEqual(1);
+      const inspector = new SqliteInspector(db);
+      expect((await inspector.getRawColumns('foo')).length).toStrictEqual(1);
     });
   });
 
@@ -165,8 +167,8 @@ describe('KnexApplier', () => {
         ),
       );
 
-      const inspector = SchemaInspector(db);
-      expect((await inspector.columnInfo('foo', 'code')).is_unique).toStrictEqual(false);
+      const inspector = new SqliteInspector(db);
+      expect((await inspector.getRawIndexes('foo')).length).toStrictEqual(0);
     });
   });
 
@@ -195,8 +197,8 @@ describe('KnexApplier', () => {
           adapter.buildColumn(table, new Field(t.field));
         });
 
-        const inspector = SchemaInspector(db);
-        expect((await inspector.tableInfo('bar')).sql).toMatch(t.test);
+        const inspector = new SqliteInspector(db);
+        expect((await inspector.getRawTable('bar')).sql).toMatch(t.test);
       }
     });
   });
@@ -213,22 +215,19 @@ describe('KnexApplier', () => {
         const adapter = new KnexDiffAdapter(db);
         adapter.buildFkey(
           table,
-          new Field({
-            name: 'foo_id',
-            type: 'integer',
-            relation: {
-              collection: 'foo',
-              field: 'id',
-            },
+          'foo_id',
+          new Relation({
+            collection: 'foo',
+            field: 'id',
           }),
         );
       });
 
-      const inspector = SchemaInspector(db);
-      const fks = await inspector.foreignKeys('bar');
-      expect(fks[0].column).toStrictEqual('foo_id');
-      expect(fks[0].foreign_key_table).toStrictEqual('foo');
-      expect(fks[0].foreign_key_column).toStrictEqual('id');
+      const inspector = new SqliteInspector(db);
+      const [fk] = await inspector.getRawForeignKeys('bar');
+      expect(fk.from).toStrictEqual('foo_id');
+      expect(fk.table).toStrictEqual('foo');
+      expect(fk.to).toStrictEqual('id');
     });
   });
 });
