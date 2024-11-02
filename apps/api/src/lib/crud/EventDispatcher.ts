@@ -20,7 +20,7 @@ export class EventDispatcher {
         try {
           listen(evt);
         } catch (err) {
-          console.error('event handler err', err);
+          console.error('event dispatch err:', err);
         }
       }
     }

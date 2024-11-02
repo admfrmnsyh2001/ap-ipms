@@ -151,6 +151,15 @@ export class Table<T = unknown> extends LitElement {
       `
       : undefined;
 
+    const empty = () => {
+      if (items.length) return;
+      return html`
+        <tr>
+          <td style="grid-column: span ${columns.length - 1};" class="text-center"> -- </td>
+        </tr>
+      `;
+    };
+
     return html`
       <div class="table-responsive" data-bs-theme=${getTheme()}>
         <table class="table ${this.striped ? 'table-striped' : ''} table-hover m-0" style=${gridColumnsStyle}>
@@ -172,6 +181,7 @@ export class Table<T = unknown> extends LitElement {
             @dragover=${this.onDragOver}
             @dragend=${this.onDragEnd}
           >
+            ${empty()}
             ${items.map((item, index) => this.renderItem(item, index))}
           </tbody>
         </table>

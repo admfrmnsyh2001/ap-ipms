@@ -1,0 +1,16 @@
+{
+  "name": "@roh/schema",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --pretty",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "lint": "tsc --pretty --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -74,7 +74,7 @@ export class Login extends BasePage {
       Toast.open(t('Welcome'));
       this.router.push('/');
     } catch (err) {
-      console.error('submit err', err);
+      console.error('submit err:', err);
       Toast.open(t('Unauthorized'), { variant: 'danger' });
     } finally {
       this.submitting = false;

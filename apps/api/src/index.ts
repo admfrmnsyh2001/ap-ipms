@@ -5,13 +5,14 @@ import debugModule from 'debug';
 import cors from '@koa/cors';
 import { db } from '@stores/db.js';
 import { schema } from '@stores/schema.js';
-import { SqliteInspector } from '@lib/schema/inspectors/SqliteInspector.js';
-import { DiffApplier } from '@lib/schema/DiffApplier.js';
-import { KnexDiffAdapter } from '@lib/schema/diffAdapters/KnexDiffAdapter.js';
 import { crud } from './lib/crud/crud.js';
 import { crudService } from '@stores/crudService.js';
-import { eventDispatcher } from '@stores/eventDispatcher.js';
 import { errorHandler } from './lib/crud/errorHandler.js';
+import { storage } from '@lib/storage/storage.js';
+import { storageService } from '@stores/storageService.js';
+import { Differ } from '@roh/schema';
+import { SqliteInspector } from '@lib/schema-knex/SqliteInspector.js';
+import { KnexDiffAdapter } from '@lib/schema-knex/KnexDiffAdapter.js';
 
 const debug = debugModule('api:-');
 debug.enabled = true;
@@ -19,11 +20,11 @@ debug.enabled = true;
 const inspector = new SqliteInspector(db);
 const dbSchema = await inspector.inspect(schema.collectionNames);
 const diffs = dbSchema.diff(schema);
-const applier = new DiffApplier(new KnexDiffAdapter(db));
+const differ = new Differ(new KnexDiffAdapter(db));
 // console.log('file:', JSON.stringify(schema.toJSON(), null, 2));
 // console.log('db:', JSON.stringify(dbSchema.toJSON(), null, 2));
 // console.log(diffs);
-await applier.apply(diffs);
+await differ.apply(diffs);
 
 const app = new Koa();
 app.use(cors());
@@ -37,6 +38,7 @@ app.use(async (ctx, next) => {
   }
 });
 app.use(errorHandler());
+app.use(storage(storageService));
 app.use(crud(crudService));
 
 const server = new http.Server(app.callback());

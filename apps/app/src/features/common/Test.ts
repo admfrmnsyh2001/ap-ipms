@@ -2,7 +2,6 @@ import { html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import '@lib/components/Modal.js';
 import { BasePage } from '@lib/fw/BasePage.js';
-import '@lib/fields/RecordField.js';
 import '@lib/fields/ArrayField.js';
 import '@lib/fields/TextField.js';
 import { RecordField } from '@lib/fields/RecordField.js';
@@ -48,13 +47,12 @@ export class Test extends BasePage {
     evt.preventDefault();
 
     if (RecordField.childOf(evt.target).ok()) {
-      console.info('test-submit', this.value);
+      alert(JSON.stringify(this.value, null, 2));
     }
   }
 
   private onMutate(evt: Event) {
     const target = evt.target as unknown as { value: Record<string, unknown> };
     this.value = target.value;
-    console.info('test-value', this.value.items);
   }
 }

@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@roh/schema": "workspace:*",
     "@directus/sdk": "^17.0.2",
     "@vaadin/combo-box": "^24.5.1",
     "bootstrap": "^5.3.3",

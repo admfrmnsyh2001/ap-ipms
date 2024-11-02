@@ -3,49 +3,55 @@ import Router from 'koa-tree-router';
 import type { CrudService } from './CrudService.js';
 import { parseBody } from './parseBody.js';
 
-export function crud(crudService: CrudService, basePath = '/api'): Middleware {
+export function crud(service: CrudService, basePath = '/items'): Middleware {
   const router = new Router();
+
+  router.get(basePath, (ctx) => {
+    ctx.status = 200;
+    ctx.body = service.schema.toJSON();
+  });
+
   const group = router.newGroup(basePath);
 
   group.use(async (ctx, next) => {
-    crudService.assertCollection(ctx.params.collection);
+    service.assertCollection(ctx.params.collection);
 
     await next();
   });
 
   group.get('/:collection', async (ctx) => {
-    const rows = await crudService.search(ctx.params.collection);
+    const rows = await service.search(ctx.params.collection);
     ctx.status = 200;
     ctx.body = rows;
   });
 
   group.post('/:collection', async (ctx) => {
     const body = await parseBody(ctx);
-    await crudService.create(ctx.params.collection, body);
+    await service.create(ctx.params.collection, body);
     ctx.status = 201;
     ctx.body = {};
   });
 
   group.get('/:collection/:key', async (ctx) => {
-    const row = await crudService.read(ctx.params.collection, ctx.params.key);
+    const row = await service.read(ctx.params.collection, ctx.params.key);
     ctx.status = 200;
     ctx.body = row;
   });
 
   group.patch('/:collection/:key', async (ctx) => {
     const body = await parseBody(ctx);
-    await crudService.update(ctx.params.collection, ctx.params.key, body);
+    await service.update(ctx.params.collection, ctx.params.key, body);
     ctx.status = 200;
     ctx.body = {};
   });
 
   group.delete('/:collection/:key', async (ctx) => {
-    await crudService.delete(ctx.params.collection, ctx.params.key);
+    await service.delete(ctx.params.collection, ctx.params.key);
     ctx.status = 200;
     ctx.body = {};
   });
 
-  const routes = router.routes();
+  const fn = router.routes();
 
   return async (ctx, next) => {
     await next();
@@ -55,6 +61,6 @@ export function crud(crudService: CrudService, basePath = '/api'): Middleware {
     }
 
     // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-    await routes(ctx as any, () => Promise.resolve());
+    await fn(ctx as any, () => Promise.resolve());
   };
 }

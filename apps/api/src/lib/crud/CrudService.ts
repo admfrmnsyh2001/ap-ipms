@@ -1,14 +1,12 @@
-import type { Schema } from '@lib/schema/Schema.js';
 import type knex from 'knex';
 import { NotFoundError } from './NotFoundError.js';
-import type { Query } from './Query.js';
+import type { Query, QueryResult } from './Query.js';
 import type { EventDispatcher } from './EventDispatcher.js';
-import { EntityCreated } from './events/EntityCreated.js';
-import { EntityUpdated } from './events/EntityUpdated.js';
-import { EntityDeleted } from './events/EntityDeleted.js';
-
-// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type Row = Record<string, any>;
+import { ItemCreated } from './events/ItemCreated.js';
+import { ItemUpdated } from './events/ItemUpdated.js';
+import { ItemDeleted } from './events/ItemDeleted.js';
+import type { Schema } from '@roh/schema';
+import type { Item } from './Item.js';
 
 export interface CrudServiceOpts {
   db: knex.Knex;
@@ -17,8 +15,8 @@ export interface CrudServiceOpts {
 }
 
 export class CrudService {
+  readonly schema: Schema;
   private readonly db: knex.Knex;
-  private readonly schema: Schema;
   private readonly eventDispatcher: EventDispatcher;
 
   constructor(opts: CrudServiceOpts) {
@@ -33,34 +31,44 @@ export class CrudService {
     }
   }
 
-  async search(collection: string, _?: Query): Promise<Row[]> {
-    const rows = await this.db(collection);
-    return rows;
+  async search(collection: string, _?: Query): Promise<QueryResult> {
+    const items = await this.db(collection);
+    const countResult = await this.db(collection).count().first();
+    const count = countResult ? Number(countResult['count(*)']) : 0;
+
+    return {
+      items,
+      count,
+    };
   }
 
-  async read(collection: string, key: string): Promise<Row> {
-    const row = await this.db(collection).where(this.primaryKeyOf(collection), key).first();
+  async read(collection: string, key: string): Promise<Item> {
+    const item = await this.db(collection).where(this.primaryKeyOf(collection), key).first();
 
-    if (!row) {
+    if (!item) {
       throw new NotFoundError();
     }
 
-    return row;
+    return item;
   }
 
-  async create(collection: string, row: Row): Promise<void> {
-    const [key] = await this.db(collection).insert(row);
-    this.eventDispatcher.dispatch(new EntityCreated(collection, `${key}`, row));
+  async create(collection: string, item: Item): Promise<void> {
+    const [key] = await this.db(collection).insert(item);
+    this.eventDispatcher.dispatch(new ItemCreated(collection, `${key}`, item));
   }
 
-  async update(collection: string, key: string, row: Row): Promise<void> {
-    await this.db(collection).where(this.primaryKeyOf(collection), key).update(row);
-    this.eventDispatcher.dispatch(new EntityUpdated(collection, key, row));
+  async update(collection: string, key: string, item: Item): Promise<void> {
+    if (Object.keys(item).length === 0) {
+      return;
+    }
+
+    await this.db(collection).where(this.primaryKeyOf(collection), key).update(item);
+    this.eventDispatcher.dispatch(new ItemUpdated(collection, key, item));
   }
 
   async delete(collection: string, key: string): Promise<void> {
     await this.db(collection).where(this.primaryKeyOf(collection), key).delete();
-    this.eventDispatcher.dispatch(new EntityDeleted(collection, key));
+    this.eventDispatcher.dispatch(new ItemDeleted(collection, key));
   }
 
   private primaryKeyOf(collection: string): string {

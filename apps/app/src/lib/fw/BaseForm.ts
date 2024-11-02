@@ -103,7 +103,6 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
 
       return true;
     } catch (err) {
-      console.error('err', err);
       Toast.error(err);
 
       this.submitting = false;

@@ -26,7 +26,7 @@ export function errorHandler(): Middleware {
         return;
       }
 
-      console.error('unknown err, ', err);
+      console.error('unknown err:', err);
       ctx.status = 500;
     }
   };

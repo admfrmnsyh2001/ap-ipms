@@ -1,10 +1,10 @@
-@baseUrl = http://localhost:3000/api
+@baseUrl = http://localhost:3000
 
 ### Search users
-GET {{baseUrl}}/user
+GET {{baseUrl}}/items/user
 
 ### Add user
-POST {{baseUrl}}/user
+POST {{baseUrl}}/items/user
 
 {
   "username": "admin",
@@ -14,23 +14,23 @@ POST {{baseUrl}}/user
 }
 
 ### Get user
-GET {{baseUrl}}/user/1
+GET {{baseUrl}}/items/user/1
 
 ### Update user
-PATCH {{baseUrl}}/user/1
+PATCH {{baseUrl}}/items/user/1
 
 {
   "password": "2"
 }
 
 ### Delete user
-DELETE {{baseUrl}}/user/2
+DELETE {{baseUrl}}/items/user/2
 
 ### Search roles
-GET {{baseUrl}}/role
+GET {{baseUrl}}/items/role
 
 ### Add role
-POST {{baseUrl}}/role
+POST {{baseUrl}}/items/role
 
 {
   "name": "user"

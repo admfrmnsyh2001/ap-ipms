@@ -4,12 +4,9 @@ import { config } from './config.js';
 import { title } from '@lib/router/middlewares/title.js';
 import { layout } from '@lib/router/middlewares/layout.js';
 import { splash } from '@lib/router/middlewares/splash.js';
-import customerRoutes from './routes/customer.js';
-import productRoutes from './routes/product.js';
-import quotationRoutes from './routes/quotation.js';
 import { auth } from './auth.js';
-import { directusClient } from './directusClient.js';
-import { directusCrud } from '@lib/fw/directus/crud.js';
+import { api } from './api.js';
+import { apiCrud } from '@lib/api/crud/crud.js';
 
 export const router = new Router({
   base: config.baseUrl,
@@ -35,7 +32,8 @@ router.use(async (ctx, next) => {
   try {
     await auth.authenticate();
     await next();
-  } catch {
+  } catch (err) {
+    console.error('authenticate err:', err);
     router.replace('/login');
   }
 });
@@ -55,13 +53,4 @@ router.route(
   element('x-test', () => import('../features/common/Test.js')),
 );
 
-customerRoutes(router, { client: directusClient });
-productRoutes(router, { client: directusClient });
-quotationRoutes(router, { client: directusClient });
-
-directusCrud({
-  baseUrl: '/paymentTerm',
-  collection: 'payment_term',
-  router,
-  client: directusClient,
-});
+router.use(apiCrud({ api }));

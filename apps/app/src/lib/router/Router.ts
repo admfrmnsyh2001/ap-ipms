@@ -1,4 +1,5 @@
 export interface Context {
+  router: Router;
   originalPath: string;
   path: string;
   params: Record<string, string>;
@@ -110,6 +111,7 @@ export class Router {
     const oUrl = new URL(url, 'http://a');
     const path = this.removePrefix(oUrl.pathname);
     return {
+      router: this,
       originalPath: oUrl.pathname,
       path,
       params: {},
@@ -203,7 +205,7 @@ export class Router {
         await prevDispatch;
         await this._dispatch(ctx);
       } catch (err) {
-        console.error('dispatch err', err);
+        console.error('dispatch err:', err);
       }
     })();
 

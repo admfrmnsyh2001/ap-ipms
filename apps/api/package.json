@@ -6,8 +6,8 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "clean": "rm -rf database/data.db",
     "dev": "tsx watch src/index.ts",
-    "dev:clean": "rm -rf database/data.db",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "lint": "tsc --pretty --noEmit"
@@ -16,6 +16,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@roh/schema": "workspace:*",
     "@koa/cors": "^5.0.0",
     "better-sqlite3": "^11.5.0",
     "co-body": "^6.2.0",

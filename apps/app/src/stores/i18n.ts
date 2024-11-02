@@ -37,7 +37,6 @@ export const i18n = new I18N({
       throw new Error('invalid html tag');
     }
 
-    console.info('try loading locale:', locale);
     const loader = LOADERS[locale];
     if (!loader) {
       console.error('locale loader not found,', locale);

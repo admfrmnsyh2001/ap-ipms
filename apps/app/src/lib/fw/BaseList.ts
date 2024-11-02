@@ -254,14 +254,12 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
   }
 
   private onSearch(evt: Event) {
-    const target = evt.target as HTMLInputElement;
-    const search = target.value;
+    const search = (evt.target as HTMLInputElement).value || undefined;
     if (this.query.search === search) {
       return;
     }
 
-    if (search) this.query.search = search;
-    else this.query.search = undefined;
+    this.query.search = search;
 
     this.router.replace(search ? `?_search=${search}` : '?', true);
 
