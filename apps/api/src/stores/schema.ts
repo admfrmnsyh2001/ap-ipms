@@ -5,10 +5,10 @@ export const schema = new Schema({
     {
       name: 'user',
       fields: [
-        { name: 'id', type: 'integer', primary: true, auto: 'increment', hidden: true },
+        { name: 'id', type: 'integer', primary: true, auto: 'increment' },
         { name: 'username', type: 'string', required: true },
         { name: 'email', type: 'string', required: true },
-        { name: 'password', type: 'string', required: true },
+        { name: 'password', type: 'string', required: true, private: true },
         { name: 'first_name', type: 'string' },
         { name: 'last_name', type: 'string' },
         { name: 'role', type: 'integer', required: true, relation: { collection: 'role', field: 'id' } },
@@ -21,7 +21,7 @@ export const schema = new Schema({
     {
       name: 'role',
       fields: [
-        { name: 'id', type: 'integer', primary: true, auto: 'increment', hidden: true },
+        { name: 'id', type: 'integer', primary: true, auto: 'increment' },
         { name: 'name', type: 'string' },
       ],
     },

@@ -1,14 +1,18 @@
 import { t } from '@stores/i18n.js';
-import type { Api } from '../Api.js';
 import type { Field, Schema } from '@roh/schema';
 import { BaseForm } from '@lib/fw/BaseForm.js';
 import { html } from 'lit';
-import '@lib/fields/TextField.js';
+import type { Item } from './Item.js';
+import type { Dao } from './Dao.js';
 
-export abstract class CrudForm<T extends object = Record<string, unknown>> extends BaseForm<T> {
+export abstract class CrudForm extends BaseForm<Item> {
   protected collection = '';
-  protected api!: Api;
+  protected dao!: Dao;
   protected schema!: Schema;
+
+  async routeCallback(): Promise<void> {
+    await import('@lib/fields/TextField.js');
+  }
 
   protected renderLayout(): unknown {
     const collection = this.schema.collection(this.collection);

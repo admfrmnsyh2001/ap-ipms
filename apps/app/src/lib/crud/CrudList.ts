@@ -3,18 +3,17 @@ import type { ListAction } from '@lib/fw/ListAction.js';
 import type { Query, QueryResult } from '@lib/fw/Query.js';
 import { t } from '@stores/i18n.js';
 import { customElement } from 'lit/decorators.js';
-import type { Api } from '../Api.js';
-import { readItems } from '../readItems.js';
 import type { ItemAction } from '@lib/fw/ItemAction.js';
 import type { Field, Schema } from '@roh/schema';
 import { html } from 'lit';
 import { ConfirmModal } from '@lib/components/ConfirmModal.js';
-import { deleteItem } from '../deleteItem.js';
+import type { Item } from './Item.js';
+import type { Dao } from './Dao.js';
 
-@customElement('apicrud-list')
-export class CrudList extends BaseList {
+@customElement('crud-list')
+export class CrudList extends BaseList<Item> {
   protected collection = '';
-  protected api!: Api;
+  protected dao!: Dao;
   protected schema!: Schema;
 
   protected actions: ListAction[] = [
@@ -26,7 +25,7 @@ export class CrudList extends BaseList {
     },
   ];
 
-  protected itemActions: ItemAction<Record<string, unknown>>[] = [
+  protected itemActions: ItemAction<Item>[] = [
     {
       label: t('Edit'),
       icon: 'pencil-square',
@@ -43,7 +42,7 @@ export class CrudList extends BaseList {
         }
 
         const pk = this.schema.collection(this.collection).primaryKey();
-        await this.api.request(deleteItem(this.collection, item[pk] as string));
+        await this.dao.delete(this.collection, item[pk] as string);
       },
     },
   ];
@@ -54,8 +53,8 @@ export class CrudList extends BaseList {
     this.pageTitle = t('$token', this.collection);
   }
 
-  protected async load(query: Query): Promise<QueryResult<Record<string, unknown>>> {
-    const result = await this.api.request(readItems(this.collection));
+  protected async load(query: Query): Promise<QueryResult<Item>> {
+    const result = await this.dao.search(this.collection, query);
     return result;
   }
 

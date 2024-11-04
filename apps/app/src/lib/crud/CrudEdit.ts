@@ -1,14 +1,13 @@
 import { t } from '@stores/i18n.js';
 import { customElement } from 'lit/decorators.js';
-import { readItem } from '../readItem.js';
 import '@lib/fields/TextField.js';
 import { CrudForm } from './CrudForm.js';
-import { updateItem } from '../updateItem.js';
 import { Toast } from '@lib/components/Toast.js';
+import type { Item } from './Item.js';
 
-@customElement('apicrud-edit')
-export class CrudEdit<T extends object = Record<string, unknown>> extends CrudForm<T> {
-  private initialValue?: T;
+@customElement('crud-edit')
+export class CrudEdit extends CrudForm {
+  private initialValue?: Item;
 
   connectedCallback() {
     super.connectedCallback();
@@ -16,19 +15,19 @@ export class CrudEdit<T extends object = Record<string, unknown>> extends CrudFo
     this.pageTitle = t('Edit {}', t('$token', this.collection));
   }
 
-  protected async load(): Promise<T | undefined> {
-    const item = await this.api.request(readItem(this.collection, this.router.ctx.params.key));
+  protected async load(): Promise<Item | undefined> {
+    const item = await this.dao.read(this.collection, this.router.ctx.params.key);
     this.initialValue = item;
     return item;
   }
 
-  protected async submit(value: T) {
+  protected async submit(value: Item) {
     if (!this.initialValue) {
       throw new Error('undefined initial value');
     }
 
     const changes = changesOnly(this.initialValue, value);
-    await this.api.request(updateItem(this.collection, this.router.ctx.params.key, changes));
+    await this.dao.update(this.collection, this.router.ctx.params.key, changes);
     Toast.open(t('{} edited', t('$token', this.collection)));
     return {};
   }

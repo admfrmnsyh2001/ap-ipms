@@ -9,9 +9,10 @@ export interface FieldInfo {
   primary?: boolean;
   required?: boolean;
   relation?: RelationInfo;
+
   auto?: AutoStrategy;
 
-  hidden?: boolean;
+  private?: boolean;
 }
 
 export class Field {
@@ -20,9 +21,10 @@ export class Field {
   readonly primary: boolean;
   readonly required: boolean;
   readonly relation?: Relation;
+
   readonly auto?: AutoStrategy;
 
-  readonly hidden?: boolean;
+  readonly private?: boolean;
 
   constructor(info: FieldInfo) {
     this.name = info.name;
@@ -32,7 +34,7 @@ export class Field {
     this.relation = info.relation ? new Relation(info.relation) : undefined;
     this.auto = info.auto;
 
-    this.hidden = info.hidden ?? false;
+    this.private = info.private ?? false;
   }
 
   equals(field: Field): boolean {

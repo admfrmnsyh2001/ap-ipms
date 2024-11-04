@@ -5,8 +5,7 @@ import { title } from '@lib/router/middlewares/title.js';
 import { layout } from '@lib/router/middlewares/layout.js';
 import { splash } from '@lib/router/middlewares/splash.js';
 import { auth } from './auth.js';
-import { api } from './api.js';
-import { apiCrud } from '@lib/api/crud/crud.js';
+import { crud } from './crud.js';
 
 export const router = new Router({
   base: config.baseUrl,
@@ -53,4 +52,4 @@ router.route(
   element('x-test', () => import('../features/common/Test.js')),
 );
 
-router.use(apiCrud({ api }));
+router.use(crud.middleware());

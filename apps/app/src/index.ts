@@ -1,4 +1,3 @@
-import { apiCrud } from '@lib/api/crud/crud.js';
 import { addStyle } from '@lib/style/index.js';
 import { i18n } from '@stores/i18n.js';
 import { router } from '@stores/router.js';

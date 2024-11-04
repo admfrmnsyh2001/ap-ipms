@@ -31,15 +31,37 @@ export class CrudService {
     }
   }
 
-  async search(collection: string, _?: Query): Promise<QueryResult> {
-    const items = await this.db(collection);
+  async count(collection: string, _?: Query): Promise<number> {
     const countResult = await this.db(collection).count().first();
     const count = countResult ? Number(countResult['count(*)']) : 0;
 
+    return count;
+  }
+
+  async search(collection: string, query?: Query): Promise<QueryResult> {
+    const [items, count] = await Promise.all([this.db(collection), this.count(collection, query)]);
+
     return {
-      items,
+      items: items.map((item) => this.prepare(collection, item)),
       count,
     };
+  }
+
+  private prepare(collection: string, item: Item): Item {
+    const colSchema = this.schema.collection(collection);
+
+    const result: Item = {};
+    for (const key of colSchema.fieldNames) {
+      const field = colSchema.field(key);
+      if (field.private) {
+        continue;
+      }
+
+      const value = item[key];
+      result[key] = value;
+    }
+
+    return item;
   }
 
   async read(collection: string, key: string): Promise<Item> {
