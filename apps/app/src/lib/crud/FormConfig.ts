@@ -5,6 +5,8 @@ import { type FormField, formFields } from './FormField.js';
 
 export interface FormConfigOpts {
   fields?: string[];
+  label?: Record<string, string>;
+  required?: Record<string, boolean>;
 }
 
 export class FormConfig {
@@ -18,14 +20,10 @@ export class FormConfig {
       const field = collection.field(name);
       const type = field.private ? 'secret' : field.type;
 
-      if (field.name === 'role') {
-        console.log(field);
-      }
-
       return formFields.create(type, {
-        name: field.name,
-        label: t('$token', field.name),
-        required: field.required,
+        name: name,
+        label: opts?.label?.[name] ?? t('$token', name),
+        required: opts?.required?.[name] ?? field.required,
       });
     });
   }

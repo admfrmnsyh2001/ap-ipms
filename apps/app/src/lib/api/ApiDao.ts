@@ -20,7 +20,7 @@ export class ApiDao implements Dao {
   }
 
   async search(collection: string, query: Query): Promise<QueryResult> {
-    const result = await this.api.request(readItems(collection));
+    const result = await this.api.request(readItems(collection, query));
     return result;
   }
 

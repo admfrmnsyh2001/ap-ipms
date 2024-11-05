@@ -27,7 +27,7 @@ export class LookupField extends Field<string> {
   @state()
   private items?: Record<string, unknown>[];
 
-  private requestLookup = debounce(async (search: string) => {
+  private readonly requestLookup = debounce(async (search: string) => {
     this.items = await this.lookup(search);
   }, 100);
 

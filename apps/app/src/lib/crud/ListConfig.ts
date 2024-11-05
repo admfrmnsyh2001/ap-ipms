@@ -3,9 +3,9 @@ import { t } from '@stores/i18n.js';
 
 export interface ListConfigOpts {
   fields?: string[];
-  labels?: Record<string, string>;
-  widths?: Record<string, number>;
-  aligns?: Record<string, string>;
+  label?: Record<string, string>;
+  width?: Record<string, number>;
+  align?: Record<string, string>;
 }
 
 interface ListField {
@@ -25,9 +25,9 @@ export class ListConfig {
       const field = collection.field(name);
       return {
         name,
-        label: opts?.labels?.[name] ?? t('$token', name),
-        width: opts?.widths?.[name] ?? 160,
-        align: opts?.aligns?.[name] ?? detectAlign(field),
+        label: opts?.label?.[name] ?? t('$token', name),
+        width: opts?.width?.[name] ?? 160,
+        align: opts?.align?.[name] ?? detectAlign(field),
       };
     });
   }

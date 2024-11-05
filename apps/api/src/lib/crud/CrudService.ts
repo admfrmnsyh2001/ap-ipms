@@ -40,12 +40,53 @@ export class CrudService {
   }
 
   async search(collection: string, query?: Query): Promise<QueryResult> {
-    const [items, count] = await Promise.all([this.db(collection), this.count(collection, query)]);
+    const items = await this.withQuery(this.db(collection), collection, query);
+    const count = await this.count(collection, query);
 
     return {
       items: items.map((item) => this.prepare(collection, item)),
       count,
     };
+  }
+
+  private withQuery<T extends knex.Knex.QueryBuilder>(knexQuery: T, collection: string, query?: Query): T {
+    if (!query) {
+      return knexQuery;
+    }
+
+    let result = knexQuery;
+
+    if (query.search) {
+      result = this.withQuerySearch(result, collection, query.search);
+    }
+
+    return result;
+  }
+
+  private withQuerySearch<T extends knex.Knex.QueryBuilder>(knexQuery: T, collection: string, search: string): T {
+    if (!search) {
+      return knexQuery;
+    }
+
+    return knexQuery.andWhere((knexQuery: T) => {
+      const col = this.schema.collection(collection);
+      for (const name of col.fieldNames) {
+        const field = col.field(name);
+
+        if (field.type === 'integer' || field.type === 'float') {
+          const numSearch = Number(search);
+          if (Number.isNaN(numSearch)) {
+            continue;
+          }
+          knexQuery.orWhere(field.name, '=', numSearch);
+          continue;
+        }
+
+        if (field.type === 'string' || field.type === 'text') {
+          knexQuery.orWhereRaw('LOWER(??) LIKE ?', [`${collection}.${name}`, `%${search.toLowerCase()}%`]);
+        }
+      }
+    }) as T;
   }
 
   private prepare(collection: string, item: Item): Item {

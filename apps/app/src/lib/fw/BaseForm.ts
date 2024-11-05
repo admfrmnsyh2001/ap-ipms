@@ -31,10 +31,14 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
       return { ...this.value };
     }
 
+    const merged = { ...this.initialValue, ...this.value };
+
     const result = {} as NonNullable<T>;
 
-    for (const key in this.initialValue) {
-      if (this.initialValue[key] !== this.value[key]) {
+    for (const key in merged) {
+      const aValue = this.initialValue[key] ?? null;
+      const bValue = this.value[key] ?? null;
+      if (aValue !== bValue) {
         result[key] = this.value[key];
       }
     }
@@ -88,7 +92,10 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
 
   private onMutate(evt: Event) {
     const target = evt.target as RecordField;
-    this.value = target.value as T;
+    this.value = {
+      ...this.initialValue,
+      ...target.value,
+    } as T;
     this.errors = target.errors;
   }
 
@@ -120,13 +127,10 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
       }
 
       this.submitting = false;
-
       return true;
     } catch (err) {
       Toast.error(err);
-
       this.submitting = false;
-
       return false;
     }
   }

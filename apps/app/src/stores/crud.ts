@@ -11,8 +11,14 @@ export const crud = new Crud({
       list: {
         fields: ['username', 'email', 'role'],
       },
-      form: {
+      add: {
         fields: ['username', 'email', 'password', 'first_name', 'last_name', 'role'],
+      },
+      edit: {
+        fields: ['username', 'email', 'password', 'first_name', 'last_name', 'role'],
+        required: {
+          password: false,
+        },
       },
     },
     role: {

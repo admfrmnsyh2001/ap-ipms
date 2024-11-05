@@ -2,6 +2,7 @@ import type { Middleware } from 'koa';
 import Router from 'koa-tree-router';
 import type { CrudService } from './CrudService.js';
 import { parseBody } from './parseBody.js';
+import type { Query } from './Query.js';
 
 export function crud(service: CrudService, basePath = '/items'): Middleware {
   const router = new Router();
@@ -20,7 +21,7 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
   });
 
   group.get('/:collection', async (ctx) => {
-    const rows = await service.search(ctx.params.collection);
+    const rows = await service.search(ctx.params.collection, toQuery(ctx.query));
     ctx.status = 200;
     ctx.body = rows;
   });
@@ -63,4 +64,17 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
     // biome-ignore lint/suspicious/noExplicitAny: <explanation>
     await fn(ctx as any, () => Promise.resolve());
   };
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+function toQuery(arg: Record<string, any>): Query | undefined {
+  if (Object.keys(arg).length === 0) {
+    return;
+  }
+
+  const result: Query = {};
+  if (arg._search) {
+    result.search = arg._search;
+  }
+  return result;
 }

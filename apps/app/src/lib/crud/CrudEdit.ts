@@ -29,7 +29,7 @@ export class CrudEdit extends BaseForm<Item> {
     return item;
   }
 
-  protected async submit(value: Item) {
+  protected async submit() {
     await this.dao.update(this.collection, this.router.ctx.params.key, this.mutatedValue);
     Toast.open(t('{} edited', t('$token', this.collection)));
     return {};

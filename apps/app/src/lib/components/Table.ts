@@ -80,7 +80,7 @@ export class Table<T = unknown> extends LitElement {
   private resizeStart = 0;
   private columns: TableColumn<T>[] = [];
   private resizeX = -1;
-  private requestResize = debounce((x: number) => {
+  private readonly requestResize = debounce((x: number) => {
     if (x === this.resizeX) {
       return;
     }
