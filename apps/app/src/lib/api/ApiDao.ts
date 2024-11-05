@@ -11,7 +11,7 @@ import { updateItem } from './updateItem.js';
 import { deleteItem } from './deleteItem.js';
 
 export class ApiDao implements Dao {
-  constructor(private api: Api) {}
+  constructor(private readonly api: Api) {}
 
   async schema(): Promise<Schema> {
     const schemaInfo = await this.api.request(readSchema());
@@ -19,7 +19,7 @@ export class ApiDao implements Dao {
     return schema;
   }
 
-  async search(collection: string, query: Query): Promise<QueryResult> {
+  async search(collection: string, query?: Query): Promise<QueryResult> {
     const result = await this.api.request(readItems(collection, query));
     return result;
   }

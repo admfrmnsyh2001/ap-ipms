@@ -61,7 +61,7 @@ export class Crud {
         }),
       );
 
-      const editConfig = new FormConfig(collection, schema, collectionConfig?.edit ?? collectionConfig?.form);
+      const editConfig = new FormConfig(collection, schema, this.dao, collectionConfig?.edit ?? collectionConfig?.form);
 
       router.route(
         this.createPath(`/${collection}/:key/edit`),
@@ -72,7 +72,7 @@ export class Crud {
         }),
       );
 
-      const addConfig = new FormConfig(collection, schema, collectionConfig?.add ?? collectionConfig?.form);
+      const addConfig = new FormConfig(collection, schema, this.dao, collectionConfig?.add ?? collectionConfig?.form);
 
       router.route(
         this.createPath(`/${collection}/-/add`),

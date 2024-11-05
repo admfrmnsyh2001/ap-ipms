@@ -22,12 +22,16 @@ export class LookupField extends Field<string> {
   };
 
   @property()
-  protected lookup: LookupFn = () => Promise.resolve([]);
+  protected lookup?: LookupFn;
 
   @state()
   private items?: Record<string, unknown>[];
 
   private readonly requestLookup = debounce(async (search: string) => {
+    if (!this.lookup) {
+      throw new Error('undefined lookup method');
+    }
+
     this.items = await this.lookup(search);
   }, 100);
 

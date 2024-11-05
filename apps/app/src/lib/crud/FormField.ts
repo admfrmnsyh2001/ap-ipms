@@ -4,6 +4,7 @@ export interface FormFieldOpts {
   name: string;
   label: string;
   required: boolean;
+  [key: string]: unknown;
 }
 
 export interface FormField {
@@ -74,6 +75,38 @@ formFields.define('integer', (opts) => {
           label=${opts.label}
           ?required=${opts.required}
         ></f-number-field>
+      `;
+    },
+  };
+});
+
+formFields.define('lookup', (opts) => {
+  return {
+    prepare: () => import('@lib/fields/LookupField.js'),
+    render: () => {
+      return html`
+        <f-lookup-field
+          name=${opts.name}
+          label=${opts.label}
+          ?required=${opts.required}
+          .lookup=${opts.lookup}
+        ></f-lookup-field>
+      `;
+    },
+  };
+});
+
+formFields.define('select', (opts) => {
+  return {
+    prepare: () => import('@lib/fields/SelectField.js'),
+    render: () => {
+      return html`
+        <f-select-field
+          name=${opts.name}
+          label=${opts.label}
+          ?required=${opts.required}
+          .createOptions=${opts.createOptions}
+        ></f-select-field>
       `;
     },
   };
