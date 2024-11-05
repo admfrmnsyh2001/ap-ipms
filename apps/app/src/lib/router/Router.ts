@@ -50,11 +50,6 @@ interface RouterOpts {
   notFound?: RouteFn;
 }
 
-interface PageElement extends HTMLElement {
-  pageTitle?: string;
-  pageLayout?: string;
-}
-
 const DEFAULT_NOTFOUND: RouteFn = () => {
   console.error('404 Not found');
   const el = document.createElement('div') as PageElement;
@@ -223,11 +218,14 @@ export class Router {
       const route = this.routes.find((route) => route.matchAndUpdateContext(ctx));
 
       const el = route ? await route.fn(ctx) : await this.notFound(ctx);
-      (el as unknown as { router: Router }).router = this;
 
-      if (isRouteAwareElement(el)) {
-        await el.routeCallback();
+      const pageEl = el as PageElement;
+
+      pageEl.router = this;
+      if (pageEl.routeCallback) {
+        await pageEl.routeCallback();
       }
+
       ctx.element = el;
     });
 
@@ -272,14 +270,13 @@ export function configureRouter(configurator: Configurator): Configurator {
   return configurator;
 }
 
-type RouteCallback = () => unknown;
+type RouteCallback = () => Promise<void>;
 
-export interface RouteAwareElement extends HTMLElement {
-  routeCallback: RouteCallback;
-}
-
-function isRouteAwareElement(el: HTMLElement | undefined): el is RouteAwareElement {
-  return !!el && typeof (el as RouteAwareElement).routeCallback === 'function';
+export interface PageElement extends HTMLElement {
+  pageTitle?: string;
+  pageLayout?: string;
+  routeCallback?: RouteCallback;
+  router?: Router;
 }
 
 function matchGroupsToParams(groups: Record<string, string>) {

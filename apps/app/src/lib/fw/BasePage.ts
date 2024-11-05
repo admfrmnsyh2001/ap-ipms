@@ -1,14 +1,12 @@
-import type { Router, RouteAwareElement } from '@lib/router/Router.js';
+import type { Router } from '@lib/router/Router.js';
 import { LitElement } from 'lit';
 
-export abstract class BasePage extends LitElement implements RouteAwareElement {
+export abstract class BasePage extends LitElement {
   protected router!: Router;
   protected pageTitle?: string;
   protected pageLayout?: string;
 
-  routeCallback(): unknown {
-    return Promise.resolve();
-  }
+  abstract routeCallback(): Promise<void>;
 
   protected createRenderRoot(): HTMLElement | DocumentFragment {
     return this;

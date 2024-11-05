@@ -10,10 +10,6 @@ export abstract class CrudForm extends BaseForm<Item> {
   protected dao!: Dao;
   protected schema!: Schema;
 
-  async routeCallback(): Promise<void> {
-    await import('@lib/fields/TextField.js');
-  }
-
   protected renderLayout(): unknown {
     const collection = this.schema.collection(this.collection);
     const fields = collection.fieldNames.map((name) => collection.field(name));

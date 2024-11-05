@@ -121,6 +121,7 @@ export class PrintPreview extends Modal {
 
   connectedCallback(): void {
     super.connectedCallback();
+
     this.size = 'fullscreen';
   }
 

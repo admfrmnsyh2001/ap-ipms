@@ -10,12 +10,13 @@ import { BasePage } from './BasePage.js';
 import type { ItemAction } from './ItemAction.js';
 import type { ListAction } from './ListAction.js';
 import type { BulkAction } from './BulkAction.js';
+import { t } from '@stores/i18n.js';
 
 export abstract class BaseList<T extends object = Record<string, unknown>> extends BasePage {
   protected actions: ListAction[] = [];
   protected itemActions: ItemAction<T>[] = [];
   protected bulkActions: BulkAction<T>[] = [];
-  protected loadingLabel = 'Loading...';
+  protected loadingLabel = t('Loading...');
 
   private query: Query = {};
 

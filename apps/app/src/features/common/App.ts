@@ -19,7 +19,7 @@ export class XApp extends LitElement {
     return this;
   }
 
-  connectedCallback() {
+  connectedCallback(): void {
     super.connectedCallback();
 
     document.addEventListener('i18n-locale', () => {

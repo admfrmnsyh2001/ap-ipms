@@ -1,18 +1,26 @@
 import { t } from '@stores/i18n.js';
 import { customElement } from 'lit/decorators.js';
-import '@lib/fields/TextField.js';
-import { CrudForm } from './CrudForm.js';
 import { Toast } from '@lib/components/Toast.js';
 import type { Item } from './Item.js';
+import { BaseForm } from '@lib/fw/BaseForm.js';
+import type { Dao } from './Dao.js';
+import type { Schema } from '@roh/schema';
+import type { FormConfig } from './FormConfig.js';
 
 @customElement('crud-edit')
-export class CrudEdit extends CrudForm {
-  private initialValue?: Item;
+export class CrudEdit extends BaseForm<Item> {
+  protected collection = '';
+  protected dao!: Dao;
+  protected schema!: Schema;
+  protected config!: FormConfig;
 
-  connectedCallback() {
-    super.connectedCallback();
+  async routeCallback(): Promise<void> {
+    await Promise.all(this.config.fields.map((field) => field.prepare?.()));
+    super.routeCallback();
+  }
 
-    this.pageTitle = t('Edit {}', t('$token', this.collection));
+  protected renderLayout(): unknown {
+    return this.config.renderLayout();
   }
 
   protected async load(): Promise<Item | undefined> {
@@ -22,25 +30,8 @@ export class CrudEdit extends CrudForm {
   }
 
   protected async submit(value: Item) {
-    if (!this.initialValue) {
-      throw new Error('undefined initial value');
-    }
-
-    const changes = changesOnly(this.initialValue, value);
-    await this.dao.update(this.collection, this.router.ctx.params.key, changes);
+    await this.dao.update(this.collection, this.router.ctx.params.key, this.mutatedValue);
     Toast.open(t('{} edited', t('$token', this.collection)));
     return {};
   }
-}
-
-function changesOnly<T extends object>(initialValue: T, value: T) {
-  const result: Record<string, unknown> = {};
-
-  for (const key in initialValue) {
-    if (initialValue[key] !== value[key]) {
-      result[key] = value[key];
-    }
-  }
-
-  return result;
 }

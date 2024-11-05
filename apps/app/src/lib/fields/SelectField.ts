@@ -7,7 +7,7 @@ export class SelectField extends Field<string> {
   @state()
   private options?: Record<string, string>;
 
-  async connectedCallback() {
+  async connectedCallback(): Promise<void> {
     super.connectedCallback();
 
     this.options = await this.createOptions();

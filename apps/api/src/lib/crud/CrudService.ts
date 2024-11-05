@@ -7,6 +7,7 @@ import { ItemUpdated } from './events/ItemUpdated.js';
 import { ItemDeleted } from './events/ItemDeleted.js';
 import type { Schema } from '@roh/schema';
 import type { Item } from './Item.js';
+import { DomainError } from './DomainError.js';
 
 export interface CrudServiceOpts {
   db: knex.Knex;
@@ -61,7 +62,7 @@ export class CrudService {
       result[key] = value;
     }
 
-    return item;
+    return result;
   }
 
   async read(collection: string, key: string): Promise<Item> {
@@ -71,7 +72,7 @@ export class CrudService {
       throw new NotFoundError();
     }
 
-    return item;
+    return this.prepare(collection, item);
   }
 
   async create(collection: string, item: Item): Promise<void> {
@@ -81,7 +82,7 @@ export class CrudService {
 
   async update(collection: string, key: string, item: Item): Promise<void> {
     if (Object.keys(item).length === 0) {
-      return;
+      throw new DomainError('nothing to update');
     }
 
     await this.db(collection).where(this.primaryKeyOf(collection), key).update(item);

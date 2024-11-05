@@ -11,6 +11,8 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
   protected submitLabel = t('Save');
   protected cancelLabel = t('Cancel');
 
+  protected initialValue?: T;
+
   @state()
   protected value?: T;
 
@@ -20,6 +22,27 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
   @state()
   private submitting = false;
 
+  get mutatedValue(): Partial<T> {
+    if (!this.value) {
+      throw new Error('invalid value');
+    }
+
+    if (!this.initialValue) {
+      return { ...this.value };
+    }
+
+    const result = {} as NonNullable<T>;
+
+    for (const key in this.initialValue) {
+      if (this.initialValue[key] !== this.value[key]) {
+        result[key] = this.value[key];
+      }
+    }
+
+    return result;
+  }
+
+  protected abstract renderLayout(): unknown;
   protected abstract load(): Promise<T | undefined>;
   protected abstract submit(value: T): Promise<Record<string, string>>;
 
@@ -29,6 +52,7 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
 
   protected async requestLoad() {
     this.value = await this.load();
+    this.initialValue = this.value;
   }
 
   protected render(): unknown {
@@ -66,10 +90,6 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
     const target = evt.target as RecordField;
     this.value = target.value as T;
     this.errors = target.errors;
-  }
-
-  protected renderLayout(): unknown {
-    return null;
   }
 
   private async onFormSubmit(evt: Event) {
