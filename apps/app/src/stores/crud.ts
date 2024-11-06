@@ -9,24 +9,45 @@ export const crud = new Crud({
   config: {
     user: {
       list: {
-        fields: ['username', 'email', 'role'],
+        fields: {
+          username: {},
+          email: {},
+          role: {},
+        },
       },
       add: {
-        fields: ['username', 'email', 'password', 'first_name', 'last_name', 'role'],
+        fields: {
+          username: {},
+          email: {},
+          password: {},
+          first_name: {},
+          last_name: {},
+          role: {},
+        },
       },
       edit: {
-        fields: ['username', 'email', 'password', 'first_name', 'last_name', 'role'],
-        required: {
-          password: false,
+        fields: {
+          username: {},
+          email: {},
+          password: {
+            required: true,
+          },
+          first_name: {},
+          last_name: {},
+          role: {},
         },
       },
     },
     role: {
       list: {
-        fields: ['name'],
+        fields: {
+          name: {},
+        },
       },
       form: {
-        fields: ['name'],
+        fields: {
+          name: {},
+        },
       },
     },
   },

@@ -4,7 +4,7 @@ export interface FormFieldOpts {
   name: string;
   label: string;
   required: boolean;
-  [key: string]: unknown;
+  props?: Record<string, unknown>;
 }
 
 export interface FormField {
@@ -89,7 +89,7 @@ formFields.define('lookup', (opts) => {
           name=${opts.name}
           label=${opts.label}
           ?required=${opts.required}
-          .lookup=${opts.lookup}
+          .lookup=${opts.props?.lookup}
         ></f-lookup-field>
       `;
     },
@@ -105,7 +105,7 @@ formFields.define('select', (opts) => {
           name=${opts.name}
           label=${opts.label}
           ?required=${opts.required}
-          .createOptions=${opts.createOptions}
+          .createOptions=${opts.props?.createOptions}
         ></f-select-field>
       `;
     },

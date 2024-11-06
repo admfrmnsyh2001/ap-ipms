@@ -1,11 +1,14 @@
 import type { Field, Schema } from '@roh/schema';
 import { t } from '@stores/i18n.js';
 
+export interface ListFieldOpts {
+  label?: string;
+  width?: number;
+  align?: string;
+}
+
 export interface ListConfigOpts {
-  fields?: string[];
-  label?: Record<string, string>;
-  width?: Record<string, number>;
-  align?: Record<string, string>;
+  fields?: Record<string, ListFieldOpts>;
 }
 
 interface ListField {
@@ -20,14 +23,15 @@ export class ListConfig {
 
   constructor(collectionName: string, schema: Schema, opts?: ListConfigOpts) {
     const collection = schema.collection(collectionName);
-    const fieldNames = opts?.fields ?? collection.fieldNames;
+    const fieldNames = opts?.fields ? Object.keys(opts.fields) : collection.fieldNames;
     this.fields = fieldNames.map((name) => {
       const field = collection.field(name);
+      const fieldOpts = opts?.fields?.[name];
       return {
         name,
-        label: opts?.label?.[name] ?? t('$token', name),
-        width: opts?.width?.[name] ?? 160,
-        align: opts?.align?.[name] ?? detectAlign(field),
+        label: fieldOpts?.label ?? t('$token', name),
+        width: fieldOpts?.width ?? 160,
+        align: fieldOpts?.align ?? detectAlign(field),
       };
     });
   }

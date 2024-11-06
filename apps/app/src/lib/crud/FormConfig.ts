@@ -4,10 +4,14 @@ import { html } from 'lit';
 import { type FormField, formFields } from './FormField.js';
 import type { Dao } from './Dao.js';
 
+interface FormFieldOpts {
+  label?: string;
+  required?: boolean;
+  props?: Record<string, unknown>;
+}
+
 export interface FormConfigOpts {
-  fields?: string[];
-  label?: Record<string, string>;
-  required?: Record<string, boolean>;
+  fields?: Record<string, FormFieldOpts>;
 }
 
 export class FormConfig {
@@ -15,35 +19,38 @@ export class FormConfig {
 
   constructor(collectionName: string, schema: Schema, dao: Dao, opts?: FormConfigOpts) {
     const collection = schema.collection(collectionName);
-    const fieldNames = opts?.fields ?? collection.fieldNames;
+    const fieldNames = opts?.fields ? Object.keys(opts.fields) : collection.fieldNames;
 
     this.fields = fieldNames.map((name) => {
       const field = collection.field(name);
+      const fieldConfig = opts?.fields?.[name];
 
-      const label = opts?.label?.[name] ?? t('$token', name);
-      const required = opts?.required?.[name] ?? field.required;
+      const label = fieldConfig?.label ?? t('$token', name);
+      const required = fieldConfig?.required ?? field.required;
 
       if (field.relation) {
         const relation = field.relation;
+        const labelKey = schema.collection(relation.collection).fieldNames[1];
 
         return formFields.create('select', {
           name,
           label,
           required,
-          createOptions: async () => {
-            const labelKey = schema.collection(relation.collection).fieldNames[1];
-            const options: Record<string, string> = {
-              '': '--',
-            };
+          props: {
+            createOptions: async () => {
+              const options: Record<string, string> = {
+                '': '--',
+              };
 
-            const result = await dao.search(relation.collection);
-            for (const item of result.items) {
-              const name = `${item[relation.field]}`;
-              const label = `${item[labelKey]}`;
-              options[name] = label;
-            }
+              const result = await dao.search(relation.collection);
+              for (const item of result.items) {
+                const name = `${item[relation.field]}`;
+                const label = `${item[labelKey]}`;
+                options[name] = label;
+              }
 
-            return options;
+              return options;
+            },
           },
         });
       }
@@ -54,6 +61,7 @@ export class FormConfig {
         name,
         label,
         required,
+        props: fieldConfig?.props,
       });
     });
   }

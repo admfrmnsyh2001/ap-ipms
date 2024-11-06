@@ -14,12 +14,6 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
 
   const group = router.newGroup(basePath);
 
-  group.use(async (ctx, next) => {
-    service.assertCollection(ctx.params.collection);
-
-    await next();
-  });
-
   group.get('/:collection', async (ctx) => {
     const rows = await service.search(ctx.params.collection, toQuery(ctx.query));
     ctx.status = 200;
