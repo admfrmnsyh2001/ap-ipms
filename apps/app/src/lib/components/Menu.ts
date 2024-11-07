@@ -48,6 +48,7 @@ export class Menu extends LitElement {
 
     document.addEventListener('router-dispatch', () => {
       this.selected = undefined;
+      this.requestUpdate();
     });
   }
 
