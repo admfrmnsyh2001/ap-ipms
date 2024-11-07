@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 interface BaseItem {
   label: string;
-  active?: () => boolean;
+  active?(): boolean;
   hidden?: boolean;
 }
 
@@ -12,7 +12,7 @@ interface LinkItem extends BaseItem {
 }
 
 interface ButtonItem extends BaseItem {
-  onClick: (evt: Event) => unknown;
+  onClick(evt: Event): unknown;
 }
 
 export type MenuItem = LinkItem | ButtonItem;

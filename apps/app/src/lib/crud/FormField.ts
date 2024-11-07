@@ -8,8 +8,8 @@ export interface FormFieldOpts {
 }
 
 export interface FormField {
-  prepare?: () => Promise<unknown>;
-  render: () => unknown;
+  prepare?(): Promise<unknown>;
+  render(): unknown;
 }
 
 type FormFieldFactory = (opts: FormFieldOpts) => FormField;

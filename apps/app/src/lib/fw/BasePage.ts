@@ -6,7 +6,7 @@ export abstract class BasePage extends LitElement {
   protected pageTitle?: string;
   protected pageLayout?: string;
 
-  abstract routeCallback(): Promise<void>;
+  routeCallback?(): Promise<void>;
 
   protected createRenderRoot(): HTMLElement | DocumentFragment {
     return this;

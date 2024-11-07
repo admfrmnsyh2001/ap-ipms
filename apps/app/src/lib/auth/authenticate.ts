@@ -1,0 +1,38 @@
+import type { Middleware } from '@lib/router/Router.js';
+import type { Auth } from './Auth.js';
+import { UnauthorizedError } from './UnauthorizedError.js';
+
+export type IgnoreCallback = (path: string) => boolean;
+
+const DEFAULT_IGNORE_CALLBACK: IgnoreCallback = (path) => {
+  if (path === '/login') return true;
+  if (path.startsWith('/pub/')) return true;
+  return false;
+};
+
+interface AuthenticateOpts {
+  ignore: IgnoreCallback;
+  redirectUnauthorized: string;
+}
+
+export function authenticate(auth: Auth, opts?: AuthenticateOpts): Middleware {
+  const ignore = opts?.ignore ?? DEFAULT_IGNORE_CALLBACK;
+  const redirectUnauthorized = opts?.redirectUnauthorized ?? '/login';
+
+  return async (ctx, next) => {
+    if (ignore(ctx.path)) {
+      await next();
+      return;
+    }
+
+    try {
+      await auth.authenticate();
+      await next();
+    } catch (err) {
+      if (err instanceof UnauthorizedError) {
+        ctx.router.replace(redirectUnauthorized);
+        return;
+      }
+    }
+  };
+}

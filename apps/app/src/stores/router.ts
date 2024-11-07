@@ -6,6 +6,7 @@ import { layout } from '@lib/router/middlewares/layout.js';
 import { splash } from '@lib/router/middlewares/splash.js';
 import { auth } from './auth.js';
 import { crud } from './crud.js';
+import { authenticate } from '@lib/auth/authenticate.js';
 
 export const router = new Router({
   base: config.baseUrl,
@@ -15,27 +16,7 @@ router.use(splash());
 router.use(title());
 router.use(layout());
 
-router.use(async (ctx, next) => {
-  if (ctx.path === '') {
-    return next();
-  }
-
-  if (ctx.path === '/login') {
-    return next();
-  }
-
-  if (ctx.path.startsWith('/pub/')) {
-    return next();
-  }
-
-  try {
-    await auth.authenticate();
-    await next();
-  } catch (err) {
-    console.error('authenticate err:', err);
-    router.replace('/login');
-  }
-});
+router.use(authenticate(auth));
 
 router.route(
   '/',

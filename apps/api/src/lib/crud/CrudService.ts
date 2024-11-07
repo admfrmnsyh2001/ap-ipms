@@ -7,7 +7,7 @@ import { ItemUpdated } from './events/ItemUpdated.js';
 import { ItemDeleted } from './events/ItemDeleted.js';
 import type { Schema } from '@roh/schema';
 import type { Item } from './Item.js';
-import { DomainError } from './DomainError.js';
+import { DomainError } from '../fw/DomainError.js';
 
 export type CrudFilterFn = (item: Item, operation: string) => Promise<Item> | Item;
 

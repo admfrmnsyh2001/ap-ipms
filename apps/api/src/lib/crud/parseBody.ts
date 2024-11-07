@@ -1,5 +1,5 @@
 import parse from 'co-body';
-import { DomainError } from './DomainError.js';
+import { DomainError } from '../fw/DomainError.js';
 
 export async function parseBody(ctx: parse.Context) {
   try {

@@ -13,6 +13,9 @@ import { storageService } from '@stores/storageService.js';
 import { Differ } from '@roh/schema';
 import { SqliteInspector } from '@lib/schema-knex/SqliteInspector.js';
 import { KnexDiffAdapter } from '@lib/schema-knex/KnexDiffAdapter.js';
+import { auth } from '@lib/auth/auth.js';
+import { log } from '@lib/middlewares/log.js';
+import { authService } from '@stores/authService.js';
 
 const debug = debugModule('api:-');
 debug.enabled = true;
@@ -28,16 +31,9 @@ await differ.apply(diffs);
 
 const app = new Koa();
 app.use(cors());
-app.use(async (ctx, next) => {
-  const startTime = new Date();
-  try {
-    await next();
-  } finally {
-    const delta = new Date().getTime() - startTime.getTime();
-    debug(ctx.status, ctx.method, ctx.url, `${delta}ms`);
-  }
-});
+app.use(log());
 app.use(errorHandler());
+app.use(auth(authService));
 app.use(storage(storageService));
 app.use(crud(crudService));
 

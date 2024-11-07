@@ -6,17 +6,26 @@ export interface ApiOpts {
 }
 
 export class Api {
+  private token = '';
+
   constructor(private readonly opts: ApiOpts) {}
+
+  setToken(token: string) {
+    this.token = token;
+  }
 
   async request(req: ApiRequest) {
     const fetchOptions = {
       ...req,
       headers: {
         'Content-Type': 'application/json',
+        ...this.getAuthorizationHeaders(),
         ...req.headers,
       },
       body: req.body ? JSON.stringify(req.body) : undefined,
     };
+
+    // console.log('req', fetchOptions);
 
     const resp = await fetch(this.createUrl(req.path), fetchOptions);
     if (!resp.ok) {
@@ -27,6 +36,14 @@ export class Api {
 
     const body = await resp.json();
     return body;
+  }
+
+  private getAuthorizationHeaders(): Record<string, string> {
+    return this.token
+      ? {
+          Authorization: `Bearer ${this.token}`,
+        }
+      : {};
   }
 
   private createUrl(path: string) {

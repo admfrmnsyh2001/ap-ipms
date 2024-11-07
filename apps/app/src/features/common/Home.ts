@@ -21,7 +21,7 @@ export class Home extends LitElement {
         </h1>
 
         <p>
-          ${t('Welcome')} ${auth.me()?.name}
+          ${t('Welcome')} ${auth.claims?.sub}
         </p>
       </div>
     `;

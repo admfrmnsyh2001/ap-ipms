@@ -1,6 +1,6 @@
 import type { Middleware } from 'koa';
 import { NotFoundError } from './NotFoundError.js';
-import { DomainError } from './DomainError.js';
+import { DomainError } from '../fw/DomainError.js';
 
 export function errorHandler(): Middleware {
   return async (ctx, next) => {
