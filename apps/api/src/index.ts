@@ -16,6 +16,7 @@ import { KnexDiffAdapter } from '@lib/schema-knex/KnexDiffAdapter.js';
 import { auth } from '@lib/auth/auth.js';
 import { log } from '@lib/middlewares/log.js';
 import { authService } from '@stores/authService.js';
+import { authenticate } from '@lib/auth/authenticate.js';
 
 const debug = debugModule('api:-');
 debug.enabled = true;
@@ -34,6 +35,15 @@ app.use(cors());
 app.use(log());
 app.use(errorHandler());
 app.use(auth(authService));
+app.use(
+  authenticate(authService, (path) => {
+    if (path === '/items') {
+      return true;
+    }
+
+    return false;
+  }),
+);
 app.use(storage(storageService));
 app.use(crud(crudService));
 
