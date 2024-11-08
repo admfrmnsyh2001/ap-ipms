@@ -1,5 +1,4 @@
 import type knex from 'knex';
-import { NotFoundError } from './NotFoundError.js';
 import type { Query, QueryResult } from './Query.js';
 import type { EventDispatcher } from './EventDispatcher.js';
 import { ItemCreated } from './events/ItemCreated.js';
@@ -8,6 +7,7 @@ import { ItemDeleted } from './events/ItemDeleted.js';
 import type { Schema } from '@roh/schema';
 import type { Item } from './Item.js';
 import { DomainError } from '../fw/DomainError.js';
+import { NotFoundError } from '@lib/fw/NotFoundError.js';
 
 export type CrudFilterFn = (item: Item, operation: string) => Promise<Item> | Item;
 

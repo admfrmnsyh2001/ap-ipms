@@ -1,4 +1,4 @@
-import { DomainError } from '@lib/fw/DomainError.js';
+import { DomainError } from './DomainError.js';
 
 export class UnauthorizedError extends DomainError {
   constructor() {

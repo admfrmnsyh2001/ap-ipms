@@ -1,6 +1,6 @@
+import { UnauthorizedError } from '@lib/fw/UnauthorizedError.js';
 import type { AuthService } from './AuthService.js';
 import type { Context, Middleware } from 'koa';
-import { UnauthorizedError } from './UnauthorizedError.js';
 
 export type IgnoreCallback = (path: string) => boolean;
 

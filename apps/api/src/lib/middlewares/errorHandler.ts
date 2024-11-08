@@ -1,5 +1,5 @@
-import { UnauthorizedError } from '@lib/auth/UnauthorizedError.js';
-import { NotFoundError } from '@lib/crud/NotFoundError.js';
+import { UnauthorizedError } from '@lib/fw/UnauthorizedError.js';
+import { NotFoundError } from '@lib/fw/NotFoundError.js';
 import { DomainError } from '@lib/fw/DomainError.js';
 import type { Middleware } from 'koa';
 

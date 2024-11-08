@@ -1,7 +1,7 @@
 import type knex from 'knex';
 import argon2 from 'argon2';
-import { UnauthorizedError } from './UnauthorizedError.js';
 import jwt from 'jsonwebtoken';
+import { UnauthorizedError } from '@lib/fw/UnauthorizedError.js';
 
 const DEFAULT_ACCESS_TOKEN_TTL = 0; // 60 * 15;
 

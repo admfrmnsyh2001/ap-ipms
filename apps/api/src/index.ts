@@ -41,6 +41,14 @@ app.use(
       return true;
     }
 
+    if (path.startsWith('/pub/')) {
+      return true;
+    }
+
+    if (path.startsWith('/storage/files/')) {
+      return true;
+    }
+
     return false;
   }),
 );

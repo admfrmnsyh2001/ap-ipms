@@ -1,10 +1,11 @@
-import type { Context, Middleware } from 'koa';
+import type { Context } from 'koa';
 import type { FileUploadInfo, StorageService } from './StorageService.js';
 import Router from 'koa-tree-router';
 import formidable from 'formidable';
 import { DomainError } from '@lib/fw/DomainError.js';
+import { NotFoundError } from '@lib/fw/NotFoundError.js';
 
-export function storage(service: StorageService, basePath = '/storage'): Middleware {
+export function storage(service: StorageService, basePath = '/storage') {
   const router = new Router();
   const group = router.newGroup(basePath);
 
@@ -12,20 +13,46 @@ export function storage(service: StorageService, basePath = '/storage'): Middlew
     const { bucket, files } = await parseUploadData(ctx);
 
     const result = await service.upload(bucket, files);
+
     ctx.status = 200;
     ctx.body = result;
   });
 
-  const routes = router.routes();
+  group.get('/files/*path', async (ctx) => {
+    const download = ctx.query.download !== undefined;
 
-  return async (ctx, next) => {
-    if (!ctx.url.startsWith(basePath)) {
-      return next();
+    const path = decodeURIComponent(ctx.params.path);
+    if (path.endsWith('.info.json')) {
+      throw new NotFoundError();
     }
 
-    // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-    await routes(ctx as any, next);
-  };
+    const info = await service.info(path);
+    const stream = await service.stream(path);
+
+    if (download) {
+      ctx.set('Content-Disposition', `attachment; filename=${info.name}`);
+      ctx.set('Content-Type', 'application/octet-stream');
+    } else {
+      ctx.set('Content-Type', info.mime);
+    }
+
+    ctx.status = 200;
+    ctx.body = stream;
+  });
+
+  group.get('/infos/*path', async (ctx) => {
+    const path = decodeURIComponent(ctx.params.path);
+    if (path.endsWith('.info.json')) {
+      throw new NotFoundError();
+    }
+
+    const info = await service.info(path);
+
+    ctx.status = 200;
+    ctx.body = info;
+  });
+
+  return router.routes();
 }
 
 async function parseUploadData(ctx: Context) {
@@ -55,6 +82,8 @@ async function parseUploadData(ctx: Context) {
       files.push({
         name: file.originalFilename,
         src: file.filepath,
+        mime: file.mimetype ?? 'application/octet-stream',
+        size: file.size,
       });
     }
   }
