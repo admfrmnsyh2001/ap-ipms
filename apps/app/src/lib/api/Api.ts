@@ -6,12 +6,12 @@ export interface ApiOpts {
 }
 
 export class Api {
-  private token = '';
+  private _token = '';
 
   constructor(private readonly opts: ApiOpts) {}
 
   setToken(token: string) {
-    this.token = token;
+    this._token = token;
   }
 
   // biome-ignore lint/suspicious/noExplicitAny: <explanation>
@@ -39,10 +39,10 @@ export class Api {
     return body;
   }
 
-  private getAuthorizationHeaders(): Record<string, string> {
-    return this.token
+  getAuthorizationHeaders(): Record<string, string> {
+    return this._token
       ? {
-          Authorization: `Bearer ${this.token}`,
+          Authorization: `Bearer ${this._token}`,
         }
       : {};
   }

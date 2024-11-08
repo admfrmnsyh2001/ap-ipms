@@ -1,5 +1,6 @@
 export interface AuthClaims {
   sub: string;
+  exp?: number;
   [key: string]: unknown;
 }
 

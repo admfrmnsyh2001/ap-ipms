@@ -13,7 +13,7 @@ export class ApiAuth implements Auth {
 
   async login(username: string, password: string): Promise<AuthResult> {
     const { accessToken, exp } = await this.api.request(authLogin(username, password));
-    if (!accessToken || !exp) {
+    if (!accessToken) {
       throw new UnauthorizedError();
     }
 
@@ -37,7 +37,7 @@ export class ApiAuth implements Auth {
   async authenticate(): Promise<AuthResult> {
     if (this.accessToken === undefined) {
       const { accessToken, exp } = this.load();
-      if (!accessToken || !exp) {
+      if (!accessToken) {
         throw new UnauthorizedError();
       }
 
@@ -51,19 +51,21 @@ export class ApiAuth implements Auth {
         this.accessToken = accessToken;
         this.exp = exp;
         this.claims = claims;
-      } catch {
+      } catch (err) {
+        console.error('err', err);
         this.api.setToken('');
         this.accessToken = '';
         this.exp = 0;
         this.claims = undefined;
         throw new UnauthorizedError();
       }
-      this.persist();
     }
 
     if (!this.accessToken || !this.claims) {
       throw new UnauthorizedError();
     }
+
+    // TODO: check expiration
 
     return {
       token: this.accessToken,

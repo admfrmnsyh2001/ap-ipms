@@ -1,6 +1,7 @@
+import { UnauthorizedError } from '@lib/auth/UnauthorizedError.js';
+import { NotFoundError } from '@lib/crud/NotFoundError.js';
+import { DomainError } from '@lib/fw/DomainError.js';
 import type { Middleware } from 'koa';
-import { NotFoundError } from './NotFoundError.js';
-import { DomainError } from '../fw/DomainError.js';
 
 export function errorHandler(): Middleware {
   return async (ctx, next) => {
@@ -18,6 +19,11 @@ export function errorHandler(): Middleware {
 
       if (err instanceof NotFoundError) {
         ctx.status = 404;
+        return;
+      }
+
+      if (err instanceof UnauthorizedError) {
+        ctx.status = 401;
         return;
       }
 

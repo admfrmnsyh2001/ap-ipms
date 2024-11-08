@@ -3,9 +3,11 @@ import argon2 from 'argon2';
 import { UnauthorizedError } from './UnauthorizedError.js';
 import jwt from 'jsonwebtoken';
 
+const DEFAULT_ACCESS_TOKEN_TTL = 0; // 60 * 15;
+
 export interface TokenResult {
   accessToken: string;
-  exp: number;
+  exp?: number;
 }
 
 export type AuthClaims = Record<string, unknown>;
@@ -24,7 +26,7 @@ export class AuthService {
   constructor(opts: AuthServiceOpts) {
     this.db = opts.db;
     this.secret = opts.secret;
-    this.accessTokenTtl = opts.accessTokenTtl ?? 15 * 60;
+    this.accessTokenTtl = opts.accessTokenTtl ?? DEFAULT_ACCESS_TOKEN_TTL;
   }
 
   async login(username: string, password: string): Promise<TokenResult> {
@@ -38,19 +40,25 @@ export class AuthService {
       throw new UnauthorizedError();
     }
 
-    const exp = Math.floor(Date.now() / 1000) + this.accessTokenTtl;
-
-    const claims = {
+    const claims: AuthClaims = {
       sub: row.username,
-      exp,
     };
+
+    const exp = this.accessTokenTtl ? Math.floor(Date.now() / 1000) + this.accessTokenTtl : undefined;
+    if (exp) {
+      claims.exp = exp;
+    }
 
     const accessToken = jwt.sign(claims, this.secret);
 
-    return {
+    const result: TokenResult = {
       accessToken,
-      exp,
     };
+    if (exp) {
+      result.exp = exp;
+    }
+
+    return result;
   }
 
   async verify(token: string): Promise<AuthClaims> {

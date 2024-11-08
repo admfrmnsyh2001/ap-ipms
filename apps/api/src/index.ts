@@ -7,7 +7,7 @@ import { db } from '@stores/db.js';
 import { schema } from '@stores/schema.js';
 import { crud } from '@lib/crud/crud.js';
 import { crudService } from '@stores/crudService.js';
-import { errorHandler } from '@lib/crud/errorHandler.js';
+import { errorHandler } from '@lib/middlewares/errorHandler.js';
 import { storage } from '@lib/storage/storage.js';
 import { storageService } from '@stores/storageService.js';
 import { Differ } from '@roh/schema';

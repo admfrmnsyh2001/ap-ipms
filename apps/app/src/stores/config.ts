@@ -6,5 +6,6 @@ export const config = {
   dev: import.meta.env.DEV,
   baseUrl: BASE_URL,
   apiBaseUrl: API_BASE_URL,
+  uploadUrl: `${API_BASE_URL}/storage/upload`,
   authDomain: AUTH_DOMAIN,
 };
