@@ -1,5 +1,4 @@
-import { Auth } from '@lib/auth/Auth.js';
 import { api } from './api.js';
-import { ApiAuthAdapter } from '@lib/api/ApiAuthAdapter.js';
+import { ApiAuth } from '@lib/api/ApiAuth.js';
 
-export const auth = new Auth(new ApiAuthAdapter(api));
+export const auth = new ApiAuth(api);

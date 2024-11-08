@@ -1,6 +1,6 @@
 import type { Middleware } from '@lib/router/Router.js';
-import type { Auth } from './Auth.js';
 import { UnauthorizedError } from './UnauthorizedError.js';
+import type { Auth } from './Auth.js';
 
 export type IgnoreCallback = (path: string) => boolean;
 
@@ -29,10 +29,13 @@ export function authenticate(auth: Auth, opts?: AuthenticateOpts): Middleware {
       await auth.authenticate();
       await next();
     } catch (err) {
+      console.error('authenticate err', err);
+
       if (err instanceof UnauthorizedError) {
         ctx.router.replace(redirectUnauthorized);
         return;
       }
+      throw err;
     }
   };
 }

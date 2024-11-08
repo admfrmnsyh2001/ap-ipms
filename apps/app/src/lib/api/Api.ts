@@ -14,7 +14,8 @@ export class Api {
     this.token = token;
   }
 
-  async request(req: ApiRequest) {
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  async request<T = any>(req: ApiRequest): Promise<T> {
     const fetchOptions = {
       ...req,
       headers: {
