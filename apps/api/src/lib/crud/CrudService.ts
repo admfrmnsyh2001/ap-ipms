@@ -29,13 +29,15 @@ export class CrudService {
   readonly schema: Schema;
   private readonly db: knex.Knex;
   private readonly eventDispatcher: EventDispatcher;
-  private readonly filters?: Record<string, CollectionFilterOpts>;
+  private readonly filters = new Map<string, CollectionFilterOpts>();
 
   constructor(opts: CrudServiceOpts) {
     this.db = opts.db;
     this.schema = opts.schema;
     this.eventDispatcher = opts.eventDispatcher;
-    this.filters = opts.filters;
+    if (opts.filters) {
+      this.filters = new Map(Object.entries(opts.filters));
+    }
   }
 
   async count(collection: string, _?: Query): Promise<number> {
@@ -116,7 +118,7 @@ export class CrudService {
   }
 
   private async filter(collection: string, item: Item, operation: CrudOperation): Promise<Item> {
-    const filters = this.filters?.[collection]?.[operation] ?? [];
+    const filters = this.filters.get(collection)?.[operation] ?? [];
 
     let result = item;
 

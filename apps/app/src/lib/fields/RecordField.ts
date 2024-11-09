@@ -7,7 +7,7 @@ type RecordErrors = Record<string, string>;
 
 @customElement('f-record-field')
 export class RecordField<T extends object = RecordValue> extends Field<T> {
-  static childOf(target: unknown): RecordField {
+  static of<T extends object = RecordValue>(target: unknown): RecordField<T> {
     if (!isFormElement(target)) {
       throw new Error('invalid form');
     }
@@ -47,10 +47,13 @@ export class RecordField<T extends object = RecordValue> extends Field<T> {
       return;
     }
 
+    if (typeof value !== 'object') {
+      return;
+    }
+
     this.initialValue = undefined;
-    const convertedValue = this.convert(value) as Record<string, unknown>;
     for (const field of this.fields) {
-      field.value = convertedValue?.[field.name];
+      field.value = (value as Record<string, unknown>)?.[field.name];
     }
 
     this.updateFormValue();
@@ -63,10 +66,6 @@ export class RecordField<T extends object = RecordValue> extends Field<T> {
     }
 
     return recValue as T;
-  }
-
-  protected convert(value: unknown): T | null {
-    return typeof value === 'object' ? (value as T) : null;
   }
 
   connectedCallback(): void {
@@ -105,17 +104,38 @@ export class RecordField<T extends object = RecordValue> extends Field<T> {
     );
   }
 
-  ok(): boolean {
+  validate(): boolean {
     let ok = true;
 
     for (const field of this.fields) {
-      const fieldOk = field.ok();
+      const fieldOk = field.validate();
       ok = ok && fieldOk;
     }
 
-    ok = ok && super.ok();
+    if (!ok) {
+      this.error = 'has field error';
+      return !this.error;
+    }
 
-    return ok;
+    return super.validate();
+  }
+
+  assertValue(): T {
+    this.validate();
+
+    if (this.error) {
+      throw new Error(this.error);
+    }
+
+    if (this.value === null) {
+      throw new Error('value is null');
+    }
+
+    return this.value;
+  }
+
+  protected renderError(): unknown {
+    return null;
   }
 }
 

@@ -118,31 +118,29 @@ export class Field<T = unknown> extends LitElement {
     return value as T;
   }
 
-  protected validate() {
+  validate(): boolean {
+    if (this._touched) {
+      return !this.error;
+    }
+
     this.error = '';
 
     if (isEmpty(this.value)) {
       if (this.required) {
         this.error = 'required';
       }
-      return;
+      return !this.error;
     }
 
     for (const rule of this.rules) {
       const err = rule(this.value);
       if (err) {
         this.error = err;
-        return;
+        return false;
       }
     }
-  }
 
-  ok(): boolean {
-    if (!this._touched) {
-      this.validate();
-    }
-
-    return !this.error;
+    return true;
   }
 
   protected render(): unknown {

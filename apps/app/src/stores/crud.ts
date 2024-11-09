@@ -30,7 +30,7 @@ export const crud = new Crud({
           username: {},
           email: {},
           password: {
-            required: true,
+            required: false,
           },
           first_name: {},
           last_name: {},

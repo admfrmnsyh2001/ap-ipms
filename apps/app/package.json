@@ -8,6 +8,7 @@
   "scripts": {
     "clean": "rm -rf .wireit coverage dist",
     "dev": "vite",
+    "lint": "tsc --pretty --noEmit",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run --coverage",

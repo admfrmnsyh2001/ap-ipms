@@ -1,2 +1,4 @@
-// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type Item = Record<string, any>;
+export interface Item {
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  [key: string]: any;
+}

@@ -302,17 +302,20 @@ export class ArrayField<T = unknown> extends Field<T[]> {
     );
   }
 
-  ok(): boolean {
+  validate(): boolean {
     let ok = true;
 
     for (const field of this.fields) {
-      const fieldOk = field.ok();
+      const fieldOk = field.validate();
       ok = ok && fieldOk;
     }
 
-    ok = ok && super.ok();
+    if (!ok) {
+      this.error = 'has item error';
+      return !this.error;
+    }
 
-    return ok;
+    return super.validate();
   }
 }
 

@@ -1,10 +1,9 @@
 import { html } from 'lit';
-import { customElement, query, state } from 'lit/decorators.js';
-import '@lib/fields/RecordField.js';
+import { customElement, state } from 'lit/decorators.js';
 import '@lib/fields/TextField.js';
 import '@lib/components/Button.js';
 import { i18n } from '@stores/i18n.js';
-import type { RecordField } from '@lib/fields/RecordField.js';
+import { RecordField } from '@lib/fields/RecordField.js';
 import { Toast } from '@lib/components/Toast.js';
 import { auth } from '@stores/auth.js';
 import { BasePage } from '@lib/fw/BasePage.js';
@@ -18,9 +17,6 @@ export class Login extends BasePage {
 
   @state()
   private submitting = false;
-
-  @query('f-record-field')
-  private readonly record!: RecordField;
 
   protected render(): unknown {
     return html`
@@ -63,13 +59,19 @@ export class Login extends BasePage {
   private async onSubmit(evt: Event) {
     evt.preventDefault();
 
-    if (!this.record.ok()) {
+    const record = RecordField.of<Record<string, string>>(evt.target);
+
+    if (!record.validate()) {
+      return;
+    }
+
+    const model = record.value;
+    if (!model) {
       return;
     }
 
     this.submitting = true;
     try {
-      const model = this.record.value as Record<string, string>;
       await auth.login(model.username, model.password);
       Toast.open(t('Welcome'));
       this.router.push('/');

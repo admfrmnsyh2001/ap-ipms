@@ -1,6 +1,8 @@
 import type { Item } from './Item.js';
 
-export type Filter = Record<string, unknown>;
+export interface Filter {
+  [key: string]: unknown;
+}
 
 export interface Query {
   search?: string;

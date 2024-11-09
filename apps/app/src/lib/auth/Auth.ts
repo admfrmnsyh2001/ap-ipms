@@ -10,6 +10,7 @@ export interface AuthResult {
 }
 
 export interface Auth {
+  claims?: AuthClaims;
   login(username: string, password: string): Promise<AuthResult>;
   authenticate(): Promise<AuthResult>;
   logout(): Promise<void>;

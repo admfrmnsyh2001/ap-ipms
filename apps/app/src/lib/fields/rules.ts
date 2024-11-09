@@ -1,6 +1,6 @@
 import type { Rule } from './Rule.js';
 
-export const phone = (message = 'invalid'): Rule => {
+export const phone = (message = 'invalid'): Rule<string> => {
   return (value) => {
     if (typeof value !== 'string') {
       return message;
@@ -13,7 +13,7 @@ export const phone = (message = 'invalid'): Rule => {
   };
 };
 
-export const email = (message = 'invalid'): Rule => {
+export const email = (message = 'invalid'): Rule<string> => {
   return (value) => {
     if (typeof value !== 'string') {
       return message;

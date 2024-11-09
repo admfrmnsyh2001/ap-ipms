@@ -7,7 +7,11 @@ import { UnauthorizedError } from '@lib/auth/UnauthorizedError.js';
 export class ApiAuth implements Auth {
   private accessToken?: string;
   private exp?: number;
-  private claims?: AuthClaims;
+  private _claims?: AuthClaims;
+
+  get claims() {
+    return this._claims;
+  }
 
   constructor(private readonly api: Api) {}
 
@@ -25,7 +29,7 @@ export class ApiAuth implements Auth {
 
     this.accessToken = accessToken;
     this.exp = exp;
-    this.claims = claims;
+    this._claims = claims;
     this.persist();
 
     return {
@@ -50,18 +54,18 @@ export class ApiAuth implements Auth {
 
         this.accessToken = accessToken;
         this.exp = exp;
-        this.claims = claims;
+        this._claims = claims;
       } catch (err) {
         console.error('err', err);
         this.api.setToken('');
         this.accessToken = '';
         this.exp = 0;
-        this.claims = undefined;
+        this._claims = undefined;
         throw new UnauthorizedError();
       }
     }
 
-    if (!this.accessToken || !this.claims) {
+    if (!this.accessToken || !this._claims) {
       throw new UnauthorizedError();
     }
 
@@ -69,7 +73,7 @@ export class ApiAuth implements Auth {
 
     return {
       token: this.accessToken,
-      claims: this.claims,
+      claims: this._claims,
     };
   }
 
@@ -78,7 +82,7 @@ export class ApiAuth implements Auth {
     this.api.setToken('');
     this.accessToken = '';
     this.exp = 0;
-    this.claims = undefined;
+    this._claims = undefined;
     this.persist();
   }
 

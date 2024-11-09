@@ -10,7 +10,9 @@ export interface TokenResult {
   exp?: number;
 }
 
-export type AuthClaims = Record<string, unknown>;
+export interface AuthClaims {
+  [key: string]: unknown;
+}
 
 export interface AuthServiceOpts {
   db: knex.Knex;

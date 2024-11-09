@@ -5,7 +5,7 @@ import { Toast } from '@lib/components/Toast.js';
 import '@lib/components/Button.js';
 import { BasePage } from './BasePage.js';
 import { t } from '@stores/i18n.js';
-import type { RecordField } from '@lib/fields/RecordField.js';
+import { RecordField } from '@lib/fields/RecordField.js';
 
 export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
   protected submitLabel = t('Save');
@@ -102,8 +102,8 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
   private async onFormSubmit(evt: Event) {
     evt.preventDefault();
 
-    const record = (evt.target as HTMLElement).firstElementChild as RecordField;
-    if (!record.ok()) {
+    const record = RecordField.of(evt.target);
+    if (!record.validate()) {
       return;
     }
 

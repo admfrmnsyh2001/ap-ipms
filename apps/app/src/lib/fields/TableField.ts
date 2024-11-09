@@ -2,6 +2,7 @@ import { html } from 'lit';
 import { Field } from './Field.js';
 import '@lib/components/Table.js';
 import '@lib/components/Modal.js';
+import '@lib/fields/RecordField.js';
 import { customElement, query, state } from 'lit/decorators.js';
 import type { Modal } from '@lib/components/Modal.js';
 import type { RecordField } from './RecordField.js';
@@ -106,7 +107,7 @@ export class TableField<T = unknown> extends Field<T[]> {
   private onFormSubmit(evt: Event) {
     evt.preventDefault();
 
-    if (!this.formRecord.ok()) {
+    if (!this.formRecord.validate()) {
       return;
     }
 
