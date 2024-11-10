@@ -1,5 +1,5 @@
 import { ApiError } from './ApiError.js';
-import type { ApiRequest } from './ApiRequest.js';
+import type { ApiHeaders, ApiRequest } from './ApiRequest.js';
 
 export interface ApiOpts {
   baseUrl: string;
@@ -39,12 +39,10 @@ export class Api {
     return body;
   }
 
-  getAuthorizationHeaders(): Record<string, string> {
-    return this._token
-      ? {
-          Authorization: `Bearer ${this._token}`,
-        }
-      : {};
+  getAuthorizationHeaders(): ApiHeaders | undefined {
+    if (this._token) {
+      return { Authorization: `Bearer ${this._token}` };
+    }
   }
 
   private createUrl(path: string) {

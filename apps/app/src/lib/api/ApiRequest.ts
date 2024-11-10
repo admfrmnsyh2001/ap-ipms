@@ -1,8 +1,12 @@
-export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+export interface ApiHeaders {
+  [key: string]: string;
+}
 
 export interface ApiRequest {
-  method: Method;
+  method: ApiMethod;
   path: string;
-  headers?: Record<string, string>;
+  headers?: ApiHeaders;
   body?: unknown;
 }

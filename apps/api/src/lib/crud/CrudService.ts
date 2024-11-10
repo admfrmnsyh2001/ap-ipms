@@ -13,23 +13,27 @@ export type CrudFilterFn = (item: Item, operation: string) => Promise<Item> | It
 
 export type CrudOperation = 'create' | 'update';
 
-interface CollectionFilterOpts {
+interface CollectionFilter {
   create?: CrudFilterFn[];
   update?: CrudFilterFn[];
+}
+
+interface CollectionFilters {
+  [key: string]: CollectionFilter;
 }
 
 export interface CrudServiceOpts {
   db: knex.Knex;
   schema: Schema;
   eventDispatcher: EventDispatcher;
-  filters?: Record<string, CollectionFilterOpts>;
+  filters?: CollectionFilters;
 }
 
 export class CrudService {
   readonly schema: Schema;
   private readonly db: knex.Knex;
   private readonly eventDispatcher: EventDispatcher;
-  private readonly filters = new Map<string, CollectionFilterOpts>();
+  private readonly filters = new Map<string, CollectionFilter>();
 
   constructor(opts: CrudServiceOpts) {
     this.db = opts.db;

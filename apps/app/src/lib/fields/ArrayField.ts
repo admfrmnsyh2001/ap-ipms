@@ -42,7 +42,7 @@ export class ArrayField<T = unknown> extends Field<T[]> {
   }
 
   set value(value: unknown) {
-    this._value = this.convert(value);
+    this._value = value as T[];
 
     this.calculateFields();
 
@@ -289,8 +289,6 @@ export class ArrayField<T = unknown> extends Field<T[]> {
 
   private onMutate(evt: Event) {
     evt.stopImmediatePropagation();
-
-    this.validate();
 
     this.updateFormValue();
 

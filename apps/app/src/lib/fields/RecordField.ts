@@ -2,8 +2,13 @@ import { customElement } from 'lit/decorators.js';
 import { Field } from './Field.js';
 import { html } from 'lit';
 
-type RecordValue = Record<string, unknown>;
-type RecordErrors = Record<string, string>;
+interface RecordValue {
+  [key: string]: unknown;
+}
+
+interface RecordErrors {
+  [key: string]: string;
+}
 
 @customElement('f-record-field')
 export class RecordField<T extends object = RecordValue> extends Field<T> {
@@ -30,7 +35,7 @@ export class RecordField<T extends object = RecordValue> extends Field<T> {
   }
 
   get errors(): RecordErrors {
-    const result: Record<string, string> = {};
+    const result: RecordErrors = {};
 
     for (const field of this.fields) {
       if (field.error) {
@@ -93,7 +98,6 @@ export class RecordField<T extends object = RecordValue> extends Field<T> {
   private onMutate(evt: Event) {
     evt.stopImmediatePropagation();
 
-    this.validate();
     this.updateFormValue();
 
     this.dispatchEvent(

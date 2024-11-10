@@ -452,7 +452,7 @@ function getValue<T>(item: T, name: string): unknown {
       return null;
     }
 
-    value = (value as Record<string, unknown>)[segment];
+    value = (value as { [key: string]: unknown })[segment];
   }
   return value;
 }

@@ -61,7 +61,7 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-function toQuery(arg: Record<string, any>): Query | undefined {
+function toQuery(arg: any): Query | undefined {
   if (Object.keys(arg).length === 0) {
     return;
   }

@@ -10,6 +10,11 @@ import { BasePage } from '@lib/fw/BasePage.js';
 
 const t = i18n.createTranslator('auth');
 
+interface LoginCredential {
+  username: string;
+  password: string;
+}
+
 @customElement('x-login')
 export class Login extends BasePage {
   protected pageLayout = 'full';
@@ -59,7 +64,7 @@ export class Login extends BasePage {
   private async onSubmit(evt: Event) {
     evt.preventDefault();
 
-    const record = RecordField.of<Record<string, string>>(evt.target);
+    const record = RecordField.of<LoginCredential>(evt.target);
 
     if (!record.validate()) {
       return;

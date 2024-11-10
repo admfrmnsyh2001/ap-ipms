@@ -1,4 +1,5 @@
 export interface Query {
+  fields?: string[];
   search?: string;
 }
 
