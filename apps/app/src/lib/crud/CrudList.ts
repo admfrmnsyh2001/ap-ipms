@@ -49,7 +49,16 @@ export class CrudList extends BaseList<Item> {
     },
   ];
 
-  protected async load(query: Query): Promise<QueryResult<Item>> {
+  protected async load(originalQuery: Query): Promise<QueryResult<Item>> {
+    const fieldNames = this.config.fields.map((field) => field.name);
+
+    const query: Query = {
+      fields: [...fieldNames],
+      limit: this.config.limit,
+      sort: this.config.sort,
+      ...originalQuery,
+    };
+
     const result = await this.dao.search(this.collection, query);
     return result;
   }

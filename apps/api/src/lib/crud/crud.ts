@@ -63,12 +63,33 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 function toQuery(arg: any): Query | undefined {
   if (Object.keys(arg).length === 0) {
-    return;
+    return undefined;
   }
 
   const result: Query = {};
+  if (arg._fields) {
+    result.fields = arg._fields.split(',');
+  }
+
   if (arg._search) {
     result.search = arg._search;
   }
+
+  if (arg._filter) {
+    throw new Error('unimplemented filter');
+  }
+
+  if (arg._offset) {
+    result.offset = Number(arg._offset);
+  }
+
+  if (arg._limit) {
+    result.limit = Number(arg._limit);
+  }
+
+  if (arg._sort) {
+    result.sort = arg._sort.split(',');
+  }
+
   return result;
 }

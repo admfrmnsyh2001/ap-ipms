@@ -9,6 +9,8 @@ export interface ListFieldOpts {
 
 export interface ListConfigOpts {
   fields?: Record<string, ListFieldOpts>;
+  limit?: number;
+  sort?: string[];
 }
 
 interface ListField {
@@ -20,12 +22,23 @@ interface ListField {
 
 export class ListConfig {
   readonly fields: ListField[] = [];
+  readonly limit?: number;
+  readonly sort?: string[];
 
   constructor(collectionName: string, schema: Schema, opts?: ListConfigOpts) {
     const collection = schema.collection(collectionName);
     const fieldNames = opts?.fields ? Object.keys(opts.fields) : collection.fieldNames;
+
     this.fields = fieldNames.map((name) => {
-      const field = collection.field(name);
+      const segments = name.split('.');
+      let field = collection.field(segments[0]);
+      if (segments.length !== 1) {
+        if (!field.relation) {
+          throw new Error('invalid field relation');
+        }
+
+        field = schema.collection(field.relation.collection).field(segments[1]);
+      }
       const fieldOpts = opts?.fields?.[name];
       return {
         name,
@@ -34,6 +47,9 @@ export class ListConfig {
         align: fieldOpts?.align ?? detectAlign(field),
       };
     });
+
+    this.limit = opts?.limit;
+    this.sort = opts?.sort;
   }
 }
 

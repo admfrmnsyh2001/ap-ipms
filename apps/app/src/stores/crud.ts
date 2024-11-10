@@ -12,7 +12,7 @@ export const crud = new Crud({
         fields: {
           username: {},
           email: {},
-          role: {},
+          'role.name': {},
         },
       },
       add: {

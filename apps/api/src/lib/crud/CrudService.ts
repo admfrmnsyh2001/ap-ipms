@@ -29,6 +29,12 @@ export interface CrudServiceOpts {
   filters?: CollectionFilters;
 }
 
+interface Join {
+  collection: string;
+  field: string;
+  fk: string;
+}
+
 export class CrudService {
   readonly schema: Schema;
   private readonly db: knex.Knex;
@@ -44,25 +50,12 @@ export class CrudService {
     }
   }
 
-  async count(collection: string, _?: Query): Promise<number> {
-    this.assertCollection(collection);
-
-    const countResult = await this.db(collection).count().first();
-    const count = countResult ? Number(countResult['count(*)']) : 0;
-
-    return count;
-  }
-
   async search(collection: string, query?: Query): Promise<QueryResult> {
     this.assertCollection(collection);
 
-    const items = await this.withQuery(this.db(collection), collection, query);
+    const items = await this.query(collection, query);
     const count = await this.count(collection, query);
-
-    return {
-      items: items.map((item) => this.prepare(collection, item)),
-      count,
-    };
+    return { items, count };
   }
 
   private prepare(collection: string, item: Item): Item {
@@ -143,26 +136,149 @@ export class CrudService {
     }
   }
 
-  private withQuery<T extends knex.Knex.QueryBuilder>(knexQuery: T, collection: string, query?: Query): T {
-    if (!query) {
-      return knexQuery;
-    }
+  private async count(collection: string, _?: Query): Promise<number> {
+    this.assertCollection(collection);
 
-    let result = knexQuery;
+    const countResult = await this.db(collection).count().first();
+    const count = countResult ? Number(countResult['count(*)']) : 0;
 
-    if (query.search) {
-      result = this.withQuerySearch(result, collection, query.search);
-    }
-
-    return result;
+    return count;
   }
 
-  private withQuerySearch<T extends knex.Knex.QueryBuilder>(knexQuery: T, collection: string, search: string): T {
-    if (!search) {
-      return knexQuery;
+  private async query(collection: string, query?: Query): Promise<Item[]> {
+    const knexQuery = this.db(collection);
+
+    if (query?.filter) {
+      const filter = query.filter;
+      knexQuery.andWhere((q) => {
+        const keys = Object.keys(filter);
+        for (const key of keys) {
+          const opOrValue = filter[key];
+          if (typeof opOrValue !== 'object') {
+            q.andWhere(key, opOrValue);
+            continue;
+          }
+
+          const opKeys = Object.keys(opOrValue);
+          for (const opKey of opKeys) {
+            switch (opKey) {
+              case '_eq':
+                q.andWhere(key, '=', opOrValue[opKey]);
+                break;
+              case '_neq':
+                q.andWhere(key, '!=', opOrValue[opKey]);
+                break;
+              case '_lt':
+                q.andWhere(key, '<', opOrValue[opKey]);
+                break;
+              case '_lte':
+                q.andWhere(key, '<=', opOrValue[opKey]);
+                break;
+              case '_gt':
+                q.andWhere(key, '>', opOrValue[opKey]);
+                break;
+              case '_gte':
+                q.andWhere(key, '>=', opOrValue[opKey]);
+                break;
+              case '_in':
+                q.andWhere(key, 'in', opOrValue[opKey]);
+                break;
+              case '_nin':
+                q.andWhereNot(key, 'in', opOrValue[opKey]);
+                break;
+              default:
+                throw new Error(`unsupported operand:${opKey}`);
+            }
+          }
+        }
+      });
     }
 
-    return knexQuery.andWhere((knexQuery: T) => {
+    if (query?.search) {
+      this.querySearch(knexQuery, collection, query.search);
+    }
+
+    if (query?.offset) {
+      knexQuery.offset(query.offset);
+    }
+
+    if (query?.limit) {
+      knexQuery.limit(query.limit);
+    }
+
+    if (query?.sort) {
+      knexQuery.orderBy(
+        query.sort.map((s) => (s.startsWith('-') ? { column: s.slice(1), order: 'desc' } : { column: s })),
+      );
+    }
+
+    const items = await knexQuery;
+
+    const joins = this.getJoins(collection, query);
+    const joinLookups = await Promise.all(
+      joins.map(async (join) => {
+        const joinQuery: Query = {
+          filter: {
+            [join.field]: {
+              _in: items.map((item) => item[join.fk]),
+            },
+          },
+        };
+
+        const lookup: Record<string, Item> = {};
+        const rows = await this.query(join.collection, joinQuery);
+        for (const row of rows) {
+          lookup[row[join.field]] = row;
+        }
+        return lookup;
+      }),
+    );
+
+    return items.map((item) => {
+      const result = { ...item };
+      for (const index in joins) {
+        const join = joins[index];
+        const lookup = joinLookups[index];
+        result[join.fk] = lookup[item[join.fk]];
+      }
+      return this.prepare(collection, result);
+    });
+  }
+
+  private getJoins(collection: string, query?: Query): Join[] {
+    const colSchema = this.schema.collection(collection);
+    const joins: Join[] = [];
+
+    if (query?.fields) {
+      for (const field of query.fields) {
+        const segments = field.split('.');
+        if (segments.length === 1) {
+          continue;
+        }
+        const colField = segments[0];
+        const fieldSchema = colSchema.field(colField);
+        const relation = fieldSchema.relation;
+        if (!relation) {
+          throw new Error(`invalid join for field:${field}`);
+        }
+
+        joins.push({
+          collection: relation.collection,
+          field: relation.field,
+          fk: colField,
+        });
+      }
+    }
+
+    return joins;
+  }
+
+  private querySearch<T extends knex.Knex.QueryBuilder>(knexQuery: T, collection: string, search: string) {
+    if (!search) {
+      return;
+    }
+
+    knexQuery.andWhere((knexQuery: T) => {
       const col = this.schema.collection(collection);
       for (const name of col.fieldNames) {
         const field = col.field(name);
@@ -180,6 +296,6 @@ export class CrudService {
           knexQuery.orWhereRaw('LOWER(??) LIKE ?', [`${collection}.${name}`, `%${search.toLowerCase()}%`]);
         }
       }
-    }) as T;
+    });
   }
 }
