@@ -28,9 +28,9 @@ export function crud(service: CrudService, basePath = '/items'): Middleware {
   });
 
   group.get('/:collection/:key', async (ctx) => {
-    const row = await service.read(ctx.params.collection, ctx.params.key);
+    const item = await service.read(ctx.params.collection, ctx.params.key);
     ctx.status = 200;
-    ctx.body = row;
+    ctx.body = item;
   });
 
   group.patch('/:collection/:key', async (ctx) => {

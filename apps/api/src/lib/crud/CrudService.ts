@@ -225,12 +225,12 @@ export class CrudService {
           },
         };
 
-        const lookup: Record<string, Item> = {};
-        const rows = await this.query(join.collection, joinQuery);
-        for (const row of rows) {
-          lookup[row[join.field]] = row;
+        const result: Record<string, Item> = {};
+        const joinItems = await this.query(join.collection, joinQuery);
+        for (const joinItem of joinItems) {
+          result[joinItem[join.field]] = joinItem;
         }
-        return lookup;
+        return result;
       }),
     );
 

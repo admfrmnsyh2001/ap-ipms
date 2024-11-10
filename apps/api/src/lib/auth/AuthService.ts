@@ -32,18 +32,18 @@ export class AuthService {
   }
 
   async login(username: string, password: string): Promise<TokenResult> {
-    const row = await this.db('user').where('username', username).orWhere('email', username).first();
-    if (!row) {
+    const user = await this.db('user').where('username', username).orWhere('email', username).first();
+    if (!user) {
       throw new UnauthorizedError();
     }
 
-    const ok = await argon2.verify(row.password, password);
+    const ok = await argon2.verify(user.password, password);
     if (!ok) {
       throw new UnauthorizedError();
     }
 
     const claims: AuthClaims = {
-      sub: row.username,
+      sub: user.username,
     };
 
     const exp = this.accessTokenTtl ? Math.floor(Date.now() / 1000) + this.accessTokenTtl : undefined;
