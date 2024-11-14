@@ -21,9 +21,9 @@ export interface AuthServiceOpts {
 }
 
 export class AuthService {
-  private db: knex.Knex;
-  private secret: string;
-  private accessTokenTtl: number;
+  private readonly db: knex.Knex;
+  private readonly secret: string;
+  private readonly accessTokenTtl: number;
 
   constructor(opts: AuthServiceOpts) {
     this.db = opts.db;

@@ -17,6 +17,8 @@ import { auth } from '@lib/auth/auth.js';
 import { log } from '@lib/middlewares/log.js';
 import { authService } from '@stores/authService.js';
 import { authenticate } from '@lib/auth/authenticate.js';
+import { RealtimeService } from '@lib/realtime/RealtimeService.js';
+import { eventDispatcher } from '@stores/eventDispatcher.js';
 
 const debug = debugModule('api:-');
 debug.enabled = true;
@@ -58,6 +60,9 @@ app.use(crud(crudService));
 const server = new http.Server(app.callback());
 
 server.listen(config.port, () => debug(`listening at http://localhost:${config.port}`));
+
+const rtService = new RealtimeService({ authService, eventDispatcher });
+rtService.register(server);
 
 async function gracefulShutdown(timeout = 5000) {
   debug('shutting down gracefully...');

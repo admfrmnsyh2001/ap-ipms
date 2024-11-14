@@ -1,3 +1,3 @@
-import { EventDispatcher } from '@lib/crud/EventDispatcher.js';
+import { EventDispatcher } from '@lib/fw/EventDispatcher.js';
 
 export const eventDispatcher = new EventDispatcher();

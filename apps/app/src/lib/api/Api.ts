@@ -8,6 +8,10 @@ export interface ApiOpts {
 export class Api {
   private _token = '';
 
+  get token() {
+    return this._token;
+  }
+
   constructor(private readonly opts: ApiOpts) {}
 
   setToken(token: string) {

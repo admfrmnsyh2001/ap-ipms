@@ -1,12 +1,12 @@
 import type knex from 'knex';
-import type { Query, QueryResult } from './Query.js';
-import type { EventDispatcher } from './EventDispatcher.js';
+import type { Filter, Query, QueryResult } from './Query.js';
+import type { EventDispatcher } from '@lib/fw/EventDispatcher.js';
 import { ItemCreated } from './events/ItemCreated.js';
 import { ItemUpdated } from './events/ItemUpdated.js';
 import { ItemDeleted } from './events/ItemDeleted.js';
 import type { Schema } from '@roh/schema';
 import type { Item } from './Item.js';
-import { DomainError } from '../fw/DomainError.js';
+import { DomainError } from '@lib/fw/DomainError.js';
 import { NotFoundError } from '@lib/fw/NotFoundError.js';
 
 export type CrudFilterFn = (item: Item, operation: string) => Promise<Item> | Item;
@@ -151,7 +151,7 @@ export class CrudService {
     if (query?.filter) {
       const filter = query.filter;
       knexQuery.andWhere((q) => {
-        const keys = Object.keys(filter);
+        const keys = Object.keys(filter) as (keyof Filter)[];
         for (const key of keys) {
           const opOrValue = filter[key];
           if (typeof opOrValue !== 'object') {

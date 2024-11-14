@@ -5,9 +5,13 @@ import { authLogin } from './authLogin.js';
 import { UnauthorizedError } from '@lib/auth/UnauthorizedError.js';
 
 export class ApiAuth implements Auth {
-  private accessToken?: string;
-  private exp?: number;
+  private _token?: string;
+  private _exp?: number;
   private _claims?: AuthClaims;
+
+  get token() {
+    return this._token;
+  }
 
   get claims() {
     return this._claims;
@@ -27,8 +31,8 @@ export class ApiAuth implements Auth {
       throw new UnauthorizedError();
     }
 
-    this.accessToken = accessToken;
-    this.exp = exp;
+    this._token = accessToken;
+    this._exp = exp;
     this._claims = claims;
     this.persist();
 
@@ -39,7 +43,7 @@ export class ApiAuth implements Auth {
   }
 
   async authenticate(): Promise<AuthResult> {
-    if (this.accessToken === undefined) {
+    if (this._token === undefined) {
       const { accessToken, exp } = this.load();
       if (!accessToken) {
         throw new UnauthorizedError();
@@ -52,27 +56,27 @@ export class ApiAuth implements Auth {
           throw new UnauthorizedError();
         }
 
-        this.accessToken = accessToken;
-        this.exp = exp;
+        this._token = accessToken;
+        this._exp = exp;
         this._claims = claims;
       } catch (err) {
         console.error('err', err);
         this.api.setToken('');
-        this.accessToken = '';
-        this.exp = 0;
+        this._token = '';
+        this._exp = 0;
         this._claims = undefined;
         throw new UnauthorizedError();
       }
     }
 
-    if (!this.accessToken || !this._claims) {
+    if (!this._token || !this._claims) {
       throw new UnauthorizedError();
     }
 
     // TODO: check expiration
 
     return {
-      token: this.accessToken,
+      token: this._token,
       claims: this._claims,
     };
   }
@@ -80,8 +84,8 @@ export class ApiAuth implements Auth {
   async logout(): Promise<void> {
     await Promise.resolve();
     this.api.setToken('');
-    this.accessToken = '';
-    this.exp = 0;
+    this._token = '';
+    this._exp = 0;
     this._claims = undefined;
     this.persist();
   }
@@ -93,13 +97,13 @@ export class ApiAuth implements Auth {
   }
 
   private persist() {
-    if (this.accessToken) {
-      localStorage.setItem('auth_token', this.accessToken);
+    if (this._token) {
+      localStorage.setItem('auth_token', this._token);
     } else {
       localStorage.removeItem('auth_token');
     }
-    if (this.exp) {
-      localStorage.setItem('auth_exp', this.exp.toString());
+    if (this._exp) {
+      localStorage.setItem('auth_exp', this._exp.toString());
     } else {
       localStorage.removeItem('auth_exp');
     }

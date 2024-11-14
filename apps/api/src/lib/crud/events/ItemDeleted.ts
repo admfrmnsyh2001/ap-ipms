@@ -1,4 +1,4 @@
-import type { DomainEvent } from '../DomainEvent.js';
+import type { DomainEvent } from '@lib/fw/DomainEvent.js';
 
 export class ItemDeleted implements DomainEvent {
   readonly name = 'ItemDeleted';
