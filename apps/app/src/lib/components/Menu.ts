@@ -2,6 +2,8 @@ import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 interface BaseItem {
+  variant?: string;
+  icon?: string;
   label: string;
   active?(): boolean;
   hidden?: boolean;
@@ -19,6 +21,7 @@ export type MenuItem = LinkItem | ButtonItem;
 
 export interface MenuGroup {
   label?: string;
+  icon?: string;
   items: MenuItem[];
   hidden?: boolean;
 }
@@ -54,7 +57,7 @@ export class Menu extends LitElement {
 
   protected render(): unknown {
     return html`
-      <div class="p-3 pt-0" @click=${this.onClick}>
+      <div class="p-3 pt-0 ps-0 menu-list" @click=${this.onClick}>
         ${this.groups.map((group) => this.renderLinkGroup(group))}
       </div>
     `;
@@ -74,17 +77,22 @@ export class Menu extends LitElement {
         return;
       }
 
+      const iconClass = group.icon ? `bi-${group.icon}` : 'bi-terminal';
+
       return html`
-        <div class="list-group-item list-group-item-secondary">
-          ${group.label}
+        <div class="menu-group-title px-3 py-2">
+          <i class="bi ${iconClass} me-3"></i>
+          <strong>
+            ${group.label}
+          </strong>
         </div>
       `;
     };
 
     return html`
       <div class="mt-3">
+        ${renderTitle()}
         <div class="list-group">
-          ${renderTitle()}
           ${group.items.map((link) => this.renderLink(link))}
         </div>
       </div>
@@ -97,13 +105,16 @@ export class Menu extends LitElement {
     }
 
     const active = this.selected !== undefined ? this.selected === item : Boolean(item.active?.());
+    const variantClass = item.variant ? `list-group-item-${item.variant}` : '';
+    const iconClass = item.icon ? `bi-${item.icon}` : 'bi-terminal';
 
     if (isLinkItem(item)) {
       return html`
         <a href="${item.url}"
-          class="list-group-item list-group-item-action ${active ? 'active' : ''}"
+          class="list-group-item list-group-item-action ${active ? 'active' : ''} ${variantClass}"
           .item=${item}
         >
+          <i class="bi ${iconClass} me-3"></i>
           ${item.label}
         </a>
       `;
@@ -112,9 +123,11 @@ export class Menu extends LitElement {
     if (isButtonItem(item)) {
       return html`
         <button
-          @click=${item.onClick} class="list-group-item list-group-item-action ${active ? 'active' : ''}"
+          @click=${item.onClick}
+          class="list-group-item list-group-item-action ${active ? 'active' : ''} ${variantClass}"
           .item=${item}
         >
+          <i class="bi ${iconClass} me-3"></i>
           ${item.label}
         </button>
       `;

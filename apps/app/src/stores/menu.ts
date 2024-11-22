@@ -20,66 +20,76 @@ export function createMenu(): MenuGroup[] {
     },
 
     {
+      label: t('Settings'),
+      icon: 'gear',
       items: [
         {
           active: () => router.ctx.path.startsWith('/user'),
           url: router.link('/user'),
           label: t('User'),
+          icon: 'person',
         },
         {
           active: () => router.ctx.path.startsWith('/role'),
           url: router.link('/role'),
           label: t('Role'),
+          icon: 'people',
         },
-      ],
-    },
-
-    {
-      items: [
         {
           active: () => router.ctx.path.startsWith('/checkpoint'),
           url: router.link('/checkpoint'),
           label: t('Checkpoint'),
+          icon: 'clipboard-check',
         },
         {
           active: () => router.ctx.path.startsWith('/device'),
           url: router.link('/device'),
           label: t('Device'),
+          icon: 'pc-display',
         },
       ],
     },
 
     {
+      label: t('Admin'),
+      icon: 'person-lock',
       items: [
         {
           active: () => router.ctx.path.startsWith('/organization'),
           url: router.link('/organization'),
           label: t('Organization'),
+          icon: 'diagram-3',
         },
         {
           active: () => router.ctx.path.startsWith('/vehicle'),
           url: router.link('/vehicle'),
           label: t('Vehicle'),
+          icon: 'truck',
         },
         {
           active: () => router.ctx.path.startsWith('/driver'),
           url: router.link('/driver'),
           label: t('Driver'),
+          icon: 'person-standing',
         },
       ],
     },
 
     {
+      label: t('Reporting'),
+      icon: 'file-earmark-bar-graph',
       items: [
         {
           active: () => router.ctx.path.startsWith('/reports/daily'),
           url: router.link('/reports/daily'),
           label: t('Daily Report'),
+          icon: 'list-task',
         },
         {
           active: () => router.ctx.path.startsWith('/reports/monthly'),
           url: router.link('/reports/monthly'),
           label: t('Monthly Report'),
+          icon: 'calendar',
         },
       ],
     },
@@ -100,7 +110,9 @@ export function createMenu(): MenuGroup[] {
   groups.push({
     items: [
       {
+        variant: 'danger',
         label: t('Logout'),
+        icon: 'door-closed',
         onClick: async (evt) => {
           evt.preventDefault();
 

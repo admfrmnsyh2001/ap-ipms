@@ -3,9 +3,10 @@ import { html, LitElement } from 'lit';
 import { router } from '@stores/router.js';
 import '@lib/components/Menu.js';
 import { createMenu } from '@stores/menu.js';
-import logo from '@stores/img/simplo.png';
+import logo from '@stores/img/logo.png';
 import type { MenuGroup } from '@lib/components/Menu.js';
 import { config } from '@stores/config.js';
+import { auth } from '@stores/auth.js';
 
 @customElement('x-app')
 export class XApp extends LitElement {
@@ -67,10 +68,16 @@ export class XApp extends LitElement {
 
       <nav class="border-end bg-body-tertiary">
         <div class="p-3 pb-0">
-          <img src="${logo}" alt="Simplo" style="max-height: 36px">
-          <span class="text-danger small">
+          <img src="${logo}" alt="IPMS" style="width: 100%">
+          <!-- <div class="text-danger small text-center">
             ${config.dev ? 'dev' : ''}
-          </span>
+          </div> -->
+          <div>
+            Hi,
+            <strong>
+              ${auth.claims?.sub}
+            </strong>
+          </div>
         </div>
         <c-menu .groups=${this.menu}></c-menu>
       </nav>

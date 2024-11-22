@@ -49,3 +49,34 @@
 vaadin-combo-box-overlay {
   z-index: 9998;
 }
+
+:root {
+  --bs-primary-rgb: 79, 195, 198;
+}
+
+.btn-primary {
+  --bs-btn-bg: #4FC3C6;
+  --bs-btn-border-color: #4FC3C6;
+  --bs-btn-hover-bg: #1FC3C6;
+  --bs-btn-hover-border-color: #1FC3C6;
+  --bs-btn-active-bg: #1FC3C6;
+  --bs-btn-active-border-color: #1FC3C6;
+  --bs-btn-disabled-bg: #1FC3C6;
+  --bs-btn-disabled-border-color: #1FC3C6;
+}
+
+c-menu .list-group-item {
+  background-color: #4FC3C6;
+  color: #fff;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+c-menu .list-group-item.active {
+  background-color: #9FBD3A;
+  border: var(--bs-list-group-border-width) solid var(--bs-list-group-border-color);
+}
+
+c-menu .list-group-item-danger {
+  background-color: #AD2000;
+}
