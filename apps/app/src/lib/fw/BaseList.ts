@@ -10,18 +10,26 @@ import { BasePage } from './BasePage.js';
 import type { ItemAction } from './ItemAction.js';
 import type { ListAction } from './ListAction.js';
 import type { BulkAction } from './BulkAction.js';
-import { t } from '@stores/i18n.js';
 
 export abstract class BaseList<T extends object = Record<string, unknown>> extends BasePage {
-  protected actions: ListAction[] = [];
-  protected itemActions: ItemAction<T>[] = [];
-  protected bulkActions: BulkAction<T>[] = [];
-  protected loadingLabel = t('Loading...');
+  protected loadingLabel = 'Loading...';
+
+  protected abstract renderTableColumns(): unknown;
+  protected abstract load(query: Query): Promise<QueryResult<T>>;
 
   private query: Query = {};
 
   @state()
-  private items?: T[];
+  protected actions: ListAction[] = [];
+
+  @state()
+  protected itemActions: ItemAction<T>[] = [];
+
+  @state()
+  protected bulkActions: BulkAction<T>[] = [];
+
+  @state()
+  protected items?: T[];
 
   @state()
   private count?: number;
@@ -37,9 +45,9 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
   })
   private selectedItems: T[] = [];
 
-  protected abstract load(query: Query): Promise<QueryResult<T>>;
-
   async routeCallback() {
+    await super.routeCallback();
+
     this.query = toQuery(this.router.ctx.query);
 
     await this.requestLoad();
@@ -74,7 +82,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
             </div>
           </div>
           <div class="me-3 d-flex align-items-center">
-            ${this.items?.length ?? 0} of ${this.count ?? 0} items
+            ${this.items?.length ?? 0} ${this.count ? ` of ${this.count}` : ''} items
           </div>
           <div>
             ${this.renderSearch()}
@@ -246,10 +254,6 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
     }
   }
 
-  protected renderTableColumns(): unknown {
-    return null;
-  }
-
   private onSelectedChange(evt: Event) {
     this.selectedItems = (evt.target as unknown as { selectedItems: T[] }).selectedItems;
   }
@@ -275,6 +279,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
       this.count = count;
       toast.close();
     } catch (err) {
+      console.error(err);
       toast.close();
       Toast.error(err);
     }

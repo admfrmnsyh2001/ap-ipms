@@ -57,7 +57,7 @@ export class Menu extends LitElement {
 
   protected render(): unknown {
     return html`
-      <div class="p-3 pt-0 ps-0 menu-list" @click=${this.onClick}>
+      <div class="pe-3 menu-list" @click=${this.onClick}>
         ${this.groups.map((group) => this.renderLinkGroup(group))}
       </div>
     `;
@@ -77,7 +77,7 @@ export class Menu extends LitElement {
         return;
       }
 
-      const iconClass = group.icon ? `bi-${group.icon}` : 'bi-terminal';
+      const iconClass = group.icon ? `bi-${group.icon}` : 'bi-gear';
 
       return html`
         <div class="menu-group-title px-3 py-2">
@@ -106,7 +106,7 @@ export class Menu extends LitElement {
 
     const active = this.selected !== undefined ? this.selected === item : Boolean(item.active?.());
     const variantClass = item.variant ? `list-group-item-${item.variant}` : '';
-    const iconClass = item.icon ? `bi-${item.icon}` : 'bi-terminal';
+    const iconClass = item.icon ? `bi-${item.icon}` : 'bi-gear';
 
     if (isLinkItem(item)) {
       return html`

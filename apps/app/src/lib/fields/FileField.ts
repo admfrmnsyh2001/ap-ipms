@@ -43,9 +43,16 @@ export class FileField extends Field<string> {
   @state()
   private status = '';
 
+  @state()
+  private previewSrc = '';
+
   protected renderInput() {
     return html`
       <div>
+        <div class="border rounded overflow-hidden mb-3" ?hidden=${this.previewSrc === ''}>
+          <img src=${this.previewSrc} class="w-100">
+        </div>
+
         <div class="input-group ${this.error ? 'is-invalid' : ''}">
           <span class="form-control ${this.error ? 'is-invalid' : ''}"
           >
@@ -81,13 +88,14 @@ export class FileField extends Field<string> {
         if (!file) {
           continue;
         }
-        // if (this.preview) {
-        //   const reader = new FileReader();
-        //   reader.onloadend = () => {
-        //     this.fileSrc = reader.result as string;
-        //   };
-        //   reader.readAsDataURL(file);
-        // }
+
+        if (this.preview) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            this.previewSrc = reader.result as string;
+          };
+          reader.readAsDataURL(file);
+        }
 
         formData.append('file', file);
       }

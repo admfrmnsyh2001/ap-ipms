@@ -5,7 +5,7 @@ import { customElement } from 'lit/decorators.js';
 
 const t = i18n.createTranslator('app');
 
-@customElement('x-home')
+@customElement('a-home')
 export class Home extends LitElement {
   protected pageTitle = t('Home');
 

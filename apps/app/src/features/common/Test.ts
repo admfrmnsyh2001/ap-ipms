@@ -12,7 +12,7 @@ import { createItem } from '@lib/api/createItem.js';
 import { nanoid } from 'nanoid';
 import { readItems } from '@lib/api/readItems.js';
 
-@customElement('x-test')
+@customElement('a-test')
 export class Test extends BasePage {
   private realtime!: Realtime;
 

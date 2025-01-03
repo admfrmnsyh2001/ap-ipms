@@ -15,7 +15,7 @@ interface LoginCredential {
   password: string;
 }
 
-@customElement('x-login')
+@customElement('a-login')
 export class Login extends BasePage {
   protected pageLayout = 'full';
   protected pageTitle = t('Login');

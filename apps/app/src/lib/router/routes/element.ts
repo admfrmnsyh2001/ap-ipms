@@ -11,7 +11,7 @@ export function element(tagName: string, load: LoadFn, props?: Props | PropsFact
     const el = document.createElement(tagName);
     const propsToAssign = typeof props === 'function' ? await props() : props;
     if (propsToAssign) {
-      Object.assign(el, props);
+      Object.assign(el, propsToAssign);
     }
 
     return el;

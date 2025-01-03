@@ -1,65 +1,77 @@
 import { BaseList } from '@lib/fw/BaseList.js';
-import type { ListAction } from '@lib/fw/ListAction.js';
-import type { Query, QueryResult } from '@lib/fw/Query.js';
-import { t } from '@stores/i18n.js';
 import { customElement } from 'lit/decorators.js';
-import type { ItemAction } from '@lib/fw/ItemAction.js';
-import type { Schema } from '@roh/schema';
-import { html } from 'lit';
-import { ConfirmModal } from '@lib/components/ConfirmModal.js';
 import type { Item } from './Item.js';
+import type { Query, QueryResult } from '@lib/fw/Query.js';
 import type { Dao } from './Dao.js';
-import type { ListConfig } from './ListConfig.js';
+import { html } from 'lit';
+import type { Collection } from './Collection.js';
+import { ConfirmModal } from '@lib/components/ConfirmModal.js';
+
+export interface ListField {
+  name: string;
+  label: string;
+  width: number;
+  align: string;
+}
+
+export interface ListConfig {
+  title: string;
+  canAdd: boolean;
+  canEdit: boolean;
+  canRemove: boolean;
+  fields: ListField[];
+}
 
 @customElement('crud-list')
 export class CrudList extends BaseList<Item> {
-  protected collection = '';
   protected dao!: Dao;
-  protected schema!: Schema;
+  protected collection!: Collection;
   protected config!: ListConfig;
 
-  protected actions: ListAction[] = [
-    {
-      variant: 'primary',
-      label: t('Add'),
-      icon: 'plus-lg',
-      link: () => this.router.link(`${this.router.ctx.path}/-/add`),
-    },
-  ];
+  async routeCallback(): Promise<void> {
+    this.pageTitle = this.config.title;
 
-  protected itemActions: ItemAction<Item>[] = [
-    {
-      label: t('Edit'),
-      icon: 'pencil-square',
-      link: (item) => this.router.link(`${this.router.ctx.path}/${item.id}/edit`),
-    },
-    {
-      variant: 'danger',
-      label: t('Remove'),
-      icon: 'trash',
-      execute: async (item) => {
-        const confirmed = await ConfirmModal.show();
-        if (!confirmed) {
-          return;
-        }
+    if (this.config.canAdd) {
+      this.actions.push({
+        label: 'Add',
+        variant: 'primary',
+        icon: 'plus-lg',
+        link: () => this.router.link(`${this.router.ctx.path}/-/add`),
+      });
+    }
 
-        const pk = this.schema.collection(this.collection).primaryKey();
-        await this.dao.delete(this.collection, item[pk] as string);
-      },
-    },
-  ];
+    if (this.config.canEdit) {
+      this.itemActions.push({
+        label: 'Edit',
+        icon: 'pencil-square',
+        link: (item: Item) => this.router.link(`${this.router.ctx.path}/${item.id}/edit`),
+      });
+    }
+
+    if (this.config.canRemove) {
+      this.itemActions.push({
+        variant: 'danger',
+        label: 'Remove',
+        icon: 'trash',
+        execute: async (item: Item) => {
+          const confirmed = await ConfirmModal.show();
+          if (!confirmed) {
+            return;
+          }
+          await this.dao.delete(this.collection.name, item.id as string);
+        },
+      });
+    }
+
+    await super.routeCallback();
+  }
 
   protected async load(originalQuery: Query): Promise<QueryResult<Item>> {
-    const fieldNames = this.config.fields.map((field) => field.name);
-
-    const query: Query = {
-      fields: [...fieldNames],
-      limit: this.config.limit,
-      sort: this.config.sort,
+    const query = {
+      // fields: fields.map((field) => field.name),
       ...originalQuery,
     };
-
-    const result = await this.dao.search(this.collection, query);
+    const result = await this.dao.search(this.collection.name, query);
     return result;
   }
 

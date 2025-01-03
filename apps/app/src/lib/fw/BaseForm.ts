@@ -4,14 +4,17 @@ import { state } from 'lit/decorators.js';
 import { Toast } from '@lib/components/Toast.js';
 import '@lib/components/Button.js';
 import { BasePage } from './BasePage.js';
-import { t } from '@stores/i18n.js';
 import { RecordField } from '@lib/fields/RecordField.js';
 
 export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
-  protected submitLabel = t('Save');
-  protected cancelLabel = t('Cancel');
+  protected submitLabel = 'Save';
+  protected cancelLabel = 'Cancel';
 
-  protected initialValue?: T;
+  protected abstract renderLayout(): unknown;
+  protected abstract load(): Promise<T | undefined>;
+  protected abstract submit(_value: T): Promise<Record<string, string>>;
+
+  private initialValue?: T;
 
   @state()
   protected value?: T;
@@ -46,11 +49,8 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
     return result;
   }
 
-  protected abstract renderLayout(): unknown;
-  protected abstract load(): Promise<T | undefined>;
-  protected abstract submit(value: T): Promise<Record<string, string>>;
-
   async routeCallback() {
+    await super.routeCallback();
     await this.requestLoad();
   }
 
@@ -116,11 +116,7 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
   protected async requestSubmit(): Promise<boolean> {
     this.submitting = true;
     try {
-      if (!this.value) {
-        throw new Error('invalid form');
-      }
-
-      const errors = await this.submit(this.value);
+      const errors = await this.submit(this.value as T);
       if (Object.keys(errors).length !== 0) {
         this.errors = errors;
         throw new Error('failed submit');
@@ -129,6 +125,7 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
       this.submitting = false;
       return true;
     } catch (err) {
+      console.error(err);
       Toast.error(err);
       this.submitting = false;
       return false;

@@ -20,17 +20,17 @@ router.use(authenticate(auth));
 
 router.route(
   '/',
-  element('x-home', () => import('../features/common/Home.js')),
+  element('a-home', () => import('../features/common/Home.js')),
 );
 
 router.route(
   '/login',
-  element('x-login', () => import('../features/auth/Login.js')),
+  element('a-login', () => import('../features/auth/Login.js')),
 );
 
 router.route(
   '/test',
-  element('x-test', () => import('../features/common/Test.js')),
+  element('a-test', () => import('../features/common/Test.js')),
 );
 
 router.use(crud.middleware());

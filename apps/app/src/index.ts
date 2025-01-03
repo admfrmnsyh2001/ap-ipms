@@ -1,6 +1,5 @@
 import { addStyle } from '@lib/style/index.js';
 import { i18n } from '@stores/i18n.js';
-import { router } from '@stores/router.js';
 
 (async () => {
   const styles = (
@@ -13,6 +12,7 @@ import { router } from '@stores/router.js';
   addStyle(...styles);
 
   await i18n.load();
+  const { router } = await import('@stores/router.js');
   await router.load();
 
   await import('./features/common/App.js');

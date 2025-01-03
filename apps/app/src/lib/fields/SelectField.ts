@@ -4,8 +4,12 @@ import { Field } from './Field.js';
 
 @customElement('f-select-field')
 export class SelectField extends Field<string> {
+  static EMPTY_OPTIONS = {
+    '': '--',
+  };
+
   @state()
-  private options?: Record<string, string>;
+  protected options?: Record<string, string>;
 
   async connectedCallback(): Promise<void> {
     super.connectedCallback();

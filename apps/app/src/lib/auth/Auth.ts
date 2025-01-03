@@ -1,18 +1,13 @@
 export interface AuthClaims {
   sub: string;
-  exp?: number;
-  [key: string]: unknown;
-}
-
-export interface AuthResult {
-  token: string;
-  claims: AuthClaims;
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  [key: string]: any;
 }
 
 export interface Auth {
-  token?: string;
-  claims?: AuthClaims;
-  login(username: string, password: string): Promise<AuthResult>;
-  authenticate(): Promise<AuthResult>;
+  token(): string | null;
+  claims(): AuthClaims | null;
+  login(username: string, password: string): Promise<void>;
+  authenticate(): Promise<void>;
   logout(): Promise<void>;
 }

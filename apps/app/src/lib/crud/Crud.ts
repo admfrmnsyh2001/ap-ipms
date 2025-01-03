@@ -1,87 +1,68 @@
 import type { Middleware, Router } from '@lib/router/Router.js';
-import { element } from '@lib/router/routes/element.js';
 import type { Dao } from './Dao.js';
-import { type ListConfigOpts, ListConfig } from './ListConfig.js';
-import { t } from '@stores/i18n.js';
-import { FormConfig, type FormConfigOpts } from './FormConfig.js';
+import { Collection, type CollectionOpts } from './Collection.js';
+import type { ListConfig } from './CrudList.js';
+import type { FormConfig } from './CrudForm.js';
 
-export interface CollectionConfig {
-  list?: ListConfigOpts;
-  form?: FormConfigOpts;
-  add?: FormConfigOpts;
-  edit?: FormConfigOpts;
+interface CrudPage extends HTMLElement {
+  kind: string;
+  dao: Dao;
+  collection: Collection;
+  config: ListConfig | FormConfig;
 }
-
-export type CrudConfig = {
-  [name in string]: CollectionConfig;
-};
 
 export interface CrudOpts {
   dao: Dao;
   basePath?: string;
-  collections?: string[];
-  config?: CrudConfig;
+  collections: CollectionOpts[];
 }
 
 export class Crud {
   private dao: Dao;
   private basePath?: string;
-  private collections?: string[];
-  private config?: CrudConfig;
+  private collections: Collection[];
   private routeRegistered = false;
 
   constructor(opts: CrudOpts) {
     this.dao = opts.dao;
     this.basePath = opts.basePath ?? '/';
-    this.collections = opts.collections;
-    this.config = opts.config;
+    this.collections = opts.collections.map((collectionOpts) => new Collection(collectionOpts, this.dao));
   }
 
   private async registerRoutes(router: Router) {
-    const schema = await this.dao.schema();
+    for (const collection of this.collections) {
+      if (collection.hasList()) {
+        router.route(this.createPath(`/${collection.name}`), async (ctx) => {
+          const config = await collection.getListConfig();
+          const el = (await config.route(ctx)) as CrudPage;
+          el.dao = this.dao;
+          el.collection = collection;
+          el.config = config;
+          return el;
+        });
+      }
 
-    const collections = this.collections ?? schema.collectionNames;
+      if (collection.hasAdd()) {
+        const config = await collection.getAddConfig();
+        router.route(this.createPath(`/${collection.name}/-/add`), async (ctx) => {
+          const el = (await config.route(ctx)) as CrudPage;
+          el.dao = this.dao;
+          el.collection = collection;
+          el.config = config;
+          return el;
+        });
+      }
 
-    for (const collection of collections) {
-      const opts = {
-        collection,
-        dao: this.dao,
-        schema,
-      };
-
-      const collectionConfig = this.config?.[collection];
-      const listConfig = new ListConfig(collection, schema, collectionConfig?.list);
-
-      router.route(
-        this.createPath(`/${collection}`),
-        element('crud-list', () => import('./CrudList.js'), {
-          ...opts,
-          pageTitle: t('$token', collection),
-          config: listConfig,
-        }),
-      );
-
-      const editConfig = new FormConfig(collection, schema, this.dao, collectionConfig?.edit ?? collectionConfig?.form);
-
-      router.route(
-        this.createPath(`/${collection}/:key/edit`),
-        element('crud-edit', () => import('./CrudEdit.js'), {
-          ...opts,
-          pageTitle: t('Edit {}', t('$token', collection)),
-          config: editConfig,
-        }),
-      );
-
-      const addConfig = new FormConfig(collection, schema, this.dao, collectionConfig?.add ?? collectionConfig?.form);
-
-      router.route(
-        this.createPath(`/${collection}/-/add`),
-        element('crud-add', () => import('./CrudAdd.js'), {
-          ...opts,
-          pageTitle: t('Add {}', t('$token', collection)),
-          config: addConfig,
-        }),
-      );
+      if (collection.hasEdit()) {
+        const config = await collection.getEditConfig();
+        router.route(this.createPath(`/${collection.name}/:key/edit`), async (ctx) => {
+          const el = (await config.route(ctx)) as CrudPage;
+          el.dao = this.dao;
+          el.collection = collection;
+          el.config = config;
+          return el;
+        });
+      }
     }
   }
 

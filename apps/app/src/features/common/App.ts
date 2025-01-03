@@ -8,8 +8,8 @@ import type { MenuGroup } from '@lib/components/Menu.js';
 import { config } from '@stores/config.js';
 import { auth } from '@stores/auth.js';
 
-@customElement('x-app')
-export class XApp extends LitElement {
+@customElement('a-app')
+export class App extends LitElement {
   @state()
   private page?: HTMLElement = router.ctx.element;
 
@@ -40,27 +40,27 @@ export class XApp extends LitElement {
         }
 
         @media only screen and (min-width: 992px) {
-          x-app {
+          a-app {
             display: flex;
             height: 100vh;
             overflow: hidden;
           }
 
-          x-app > nav {
+          a-app > nav {
             position: relative;
             width: 280px;
             flex-basis: 280px;
             overflow-y: auto;
           }
 
-          x-app > main {
+          a-app > main {
             flex: 1;
             overflow-y: auto;
           }
         }
 
         @media(max-width:767px) {
-          x-app > nav {
+          a-app > nav {
             border: 0;
           }
         }

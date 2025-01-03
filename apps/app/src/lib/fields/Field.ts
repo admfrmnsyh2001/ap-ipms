@@ -119,9 +119,10 @@ export class Field<T = unknown> extends LitElement {
   }
 
   validate(): boolean {
-    if (this._touched) {
-      return !this.error;
-    }
+    // TODO: always validate?
+    // if (this._touched) {
+    //   return !this.error;
+    // }
 
     this.error = '';
 
