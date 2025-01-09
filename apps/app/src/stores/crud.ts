@@ -10,10 +10,20 @@ export const crud = new Crud({
   collections: [
     {
       name: 'user',
-      label: t('User'),
+      list: {
+        fields: [
+          { name: 'username' },
+          { name: 'email' },
+          { name: 'last_name' },
+          { name: 'role.name', label: t('Role') },
+        ],
+      },
     },
     {
       name: 'role',
+      list: {
+        canRemove: true,
+      },
     },
   ],
 });

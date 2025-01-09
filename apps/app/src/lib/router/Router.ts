@@ -10,7 +10,7 @@ export interface Context {
   element?: HTMLElement;
 }
 
-export type RouteFn = (ctx: Context) => HTMLElement | Promise<HTMLElement>;
+export type RouteFn<T extends HTMLElement = HTMLElement> = (ctx: Context) => T | Promise<T>;
 
 class Route {
   private readonly pattern: RegExp;

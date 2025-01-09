@@ -1,7 +1,6 @@
-import type { Dao } from '@lib/crud/Dao.js';
+import type { CollectionInfo, Dao } from '@lib/crud/Dao.js';
 import type { Item } from '@lib/crud/Item.js';
 import type { Query, QueryResult } from '@lib/fw/Query.js';
-import { Schema } from '@roh/schema';
 import type { Api } from './Api.js';
 import { readSchema } from './readSchema.js';
 import { readItem } from './readItem.js';
@@ -11,12 +10,24 @@ import { updateItem } from './updateItem.js';
 import { deleteItem } from './deleteItem.js';
 
 export class ApiDao implements Dao {
+  private collectionInfos?: Record<string, CollectionInfo>;
+
   constructor(private readonly api: Api) {}
 
-  async schema(): Promise<Schema> {
-    const schemaInfo = await this.api.request(readSchema());
-    const schema = new Schema(schemaInfo);
-    return schema;
+  async inspect(collection: string): Promise<CollectionInfo> {
+    if (!this.collectionInfos) {
+      this.collectionInfos = {};
+      const schemaInfo = await this.api.request(readSchema());
+      for (const info of schemaInfo.collections) {
+        this.collectionInfos[info.name] = info;
+      }
+    }
+
+    const info = this.collectionInfos?.[collection];
+    if (!info) {
+      throw new Error(`cannot inspect collection: ${collection}`);
+    }
+    return info;
   }
 
   async search(collection: string, query?: Query): Promise<QueryResult> {

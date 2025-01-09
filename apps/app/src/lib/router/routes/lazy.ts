@@ -1,6 +1,8 @@
+import type { RouteFn } from '../Router.js';
+
 type LoadFn = () => Promise<unknown>;
 
-export function lazy(load: LoadFn) {
+export function lazy(load: LoadFn): RouteFn {
   return async () => {
     const mod = await load();
     // biome-ignore lint/suspicious/noExplicitAny: <explanation>

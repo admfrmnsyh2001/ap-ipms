@@ -4,29 +4,29 @@ import type { Item } from './Item.js';
 import type { Query, QueryResult } from '@lib/fw/Query.js';
 import type { Dao } from './Dao.js';
 import { html } from 'lit';
-import type { Collection } from './Collection.js';
 import { ConfirmModal } from '@lib/components/ConfirmModal.js';
+import { detectLabel } from './detect.js';
 
-export interface ListField {
+export interface CrudListField {
   name: string;
-  label: string;
-  width: number;
-  align: string;
+  label?: string;
+  width?: number;
+  align?: string;
 }
 
-export interface ListConfig {
+export interface CrudListConfig {
   title: string;
   canAdd: boolean;
   canEdit: boolean;
   canRemove: boolean;
-  fields: ListField[];
+  fields: CrudListField[];
 }
 
 @customElement('crud-list')
 export class CrudList extends BaseList<Item> {
+  protected collection!: string;
   protected dao!: Dao;
-  protected collection!: Collection;
-  protected config!: ListConfig;
+  protected config!: CrudListConfig;
 
   async routeCallback(): Promise<void> {
     this.pageTitle = this.config.title;
@@ -58,7 +58,7 @@ export class CrudList extends BaseList<Item> {
           if (!confirmed) {
             return;
           }
-          await this.dao.delete(this.collection.name, item.id as string);
+          await this.dao.delete(this.collection, item.id as string);
         },
       });
     }
@@ -68,10 +68,10 @@ export class CrudList extends BaseList<Item> {
 
   protected async load(originalQuery: Query): Promise<QueryResult<Item>> {
     const query = {
-      // fields: fields.map((field) => field.name),
+      fields: this.config.fields.map((field) => field.name),
       ...originalQuery,
     };
-    const result = await this.dao.search(this.collection.name, query);
+    const result = await this.dao.search(this.collection, query);
     return result;
   }
 
@@ -80,9 +80,9 @@ export class CrudList extends BaseList<Item> {
       (field) => html`
         <c-table-column
           name=${field.name}
-          label=${field.label}
-          width=${field.width}
-          align=${field.align}
+          label=${detectLabel(field)}
+          width=${field.width ?? 160}
+          align=${field.align ?? 'start'}
         ></c-table-column>
       `,
     );

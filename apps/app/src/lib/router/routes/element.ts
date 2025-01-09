@@ -1,10 +1,12 @@
+import type { RouteFn } from '../Router.js';
+
 type LoadFn = () => Promise<unknown>;
 
 type Props = Record<string, unknown>;
 
 type PropsFactory = () => Promise<Props> | Props;
 
-export function element(tagName: string, load: LoadFn, props?: Props | PropsFactory) {
+export function element(tagName: string, load: LoadFn, props?: Props | PropsFactory): RouteFn {
   return async () => {
     await load();
 

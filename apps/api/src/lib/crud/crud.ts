@@ -7,12 +7,12 @@ import type { Query } from './Query.js';
 export function crud(service: CrudService, basePath = '/items'): Middleware {
   const router = new Router();
 
-  router.get(basePath, (ctx) => {
+  const group = router.newGroup(basePath);
+
+  group.get('/', (ctx) => {
     ctx.status = 200;
     ctx.body = service.schema.toJSON();
   });
-
-  const group = router.newGroup(basePath);
 
   group.get('/:collection', async (ctx) => {
     const rows = await service.search(ctx.params.collection, toQuery(ctx.query));

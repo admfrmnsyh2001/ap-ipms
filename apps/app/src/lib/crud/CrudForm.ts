@@ -2,28 +2,30 @@ import { customElement } from 'lit/decorators.js';
 import type { Item } from './Item.js';
 import { BaseForm } from '@lib/fw/BaseForm.js';
 import { html } from 'lit';
-import type { Collection } from './Collection.js';
 import type { Dao } from './Dao.js';
 import '@lib/fields/TextField.js';
 import '@lib/fields/NumberField.js';
+import { detectLabel } from './detect.js';
 
-export interface FormField {
+export interface CrudFormField {
   type: string;
   name: string;
-  label: string;
+  label?: string;
+  required?: boolean;
+  disabled?: boolean;
 }
 
-export interface FormConfig {
+export interface CrudFormConfig {
   kind: 'add' | 'edit';
   title: string;
-  fields: FormField[];
+  fields: CrudFormField[];
 }
 
 @customElement('crud-form')
 export class CrudForm extends BaseForm<Item> {
   protected dao!: Dao;
-  protected collection!: Collection;
-  protected config!: FormConfig;
+  protected collection!: string;
+  protected config!: CrudFormConfig;
 
   async routeCallback(): Promise<void> {
     this.pageTitle = this.config.title;
@@ -42,13 +44,15 @@ export class CrudForm extends BaseForm<Item> {
     });
   }
 
-  private renderField(field: FormField) {
+  private renderField(field: CrudFormField) {
     switch (field.type) {
       case 'string':
         return html`
           <f-text-field
             name=${field.name}
-            label=${field.label}
+            label=${detectLabel(field)}
+            ?required=${!!field.required}
+            ?disabled=${!!field.disabled}
           ></f-text-field>
         `;
 
@@ -56,7 +60,9 @@ export class CrudForm extends BaseForm<Item> {
         return html`
           <f-number-field
             name=${field.name}
-            label=${field.label}
+            label=${detectLabel(field)}
+            ?required=${!!field.required}
+            ?disabled=${!!field.disabled}
           ></f-number-field>
         `;
 
@@ -70,17 +76,17 @@ export class CrudForm extends BaseForm<Item> {
       return undefined;
     }
 
-    const item = await this.dao.read(this.collection.name, this.router.ctx.params.key);
+    const item = await this.dao.read(this.collection, this.router.ctx.params.key);
     return item;
   }
 
   protected async submit(item: Item): Promise<Record<string, string>> {
     if (this.config.kind === 'add') {
-      await this.dao.create(this.collection.name, item);
+      await this.dao.create(this.collection, item);
       return {};
     }
 
-    await this.dao.update(this.collection.name, this.router.ctx.params.key, item);
+    await this.dao.update(this.collection, this.router.ctx.params.key, item);
     return {};
   }
 }
