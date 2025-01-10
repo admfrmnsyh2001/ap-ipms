@@ -5,7 +5,13 @@ import { html } from 'lit';
 import type { Dao } from './Dao.js';
 import '@lib/fields/TextField.js';
 import '@lib/fields/NumberField.js';
+import '@lib/fields/LookupField.js';
 import { detectLabel } from './detect.js';
+
+export interface Relation {
+  collection: string;
+  field: string;
+}
 
 export interface CrudFormField {
   type: string;
@@ -13,6 +19,7 @@ export interface CrudFormField {
   label?: string;
   required?: boolean;
   disabled?: boolean;
+  relation?: Relation;
 }
 
 export interface CrudFormConfig {
@@ -45,6 +52,25 @@ export class CrudForm extends BaseForm<Item> {
   }
 
   private renderField(field: CrudFormField) {
+    if (field.relation) {
+      const relation = field.relation;
+      const lookup = async (value: string) => {
+        const result = await this.dao.search(relation.collection, {
+          search: value,
+        });
+        return result.items;
+      };
+
+      return html`
+        <f-lookup-field
+          name=${field.name}
+          label=${detectLabel(field)}
+          ?required=${!!field.required}
+          ?disabled=${!!field.disabled}
+          .lookup=${lookup}
+        ></f-lookup-field>
+      `;
+    }
     switch (field.type) {
       case 'string':
         return html`

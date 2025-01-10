@@ -11,6 +11,11 @@ interface CrudPage extends HTMLElement {
   config: CrudListConfig | CrudFormConfig;
 }
 
+export interface Relation {
+  collection: string;
+  field: string;
+}
+
 export interface SchemaField {
   name: string;
   type: string;
@@ -18,6 +23,7 @@ export interface SchemaField {
   primary?: boolean;
   auto?: string;
   private?: boolean;
+  relation?: Relation;
 }
 
 interface ListConfig {
@@ -151,6 +157,7 @@ export class Crud {
           label: detectLabel(field),
           required: field.required && !field.auto,
           disabled: !!field.primary || !!field.auto,
+          relation: field.relation,
         });
       }
 

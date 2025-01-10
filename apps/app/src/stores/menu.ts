@@ -36,6 +36,12 @@ export function createMenu(): MenuGroup[] {
           icon: 'people',
         },
         {
+          active: () => router.ctx.path.startsWith('/location'),
+          url: router.link('/location'),
+          label: t('Location'),
+          icon: 'geo',
+        },
+        {
           active: () => router.ctx.path.startsWith('/checkpoint'),
           url: router.link('/checkpoint'),
           label: t('Checkpoint'),
@@ -47,11 +53,17 @@ export function createMenu(): MenuGroup[] {
           label: t('Device'),
           icon: 'pc-display',
         },
+        {
+          active: () => router.ctx.path.startsWith('/config'),
+          url: router.link('/config'),
+          label: t('Configuration'),
+          icon: 'gear',
+        },
       ],
     },
 
     {
-      label: t('Admin'),
+      label: t('Administration'),
       icon: 'person-lock',
       items: [
         {
