@@ -25,5 +25,34 @@ export const crud = new Crud({
         canRemove: true,
       },
     },
+    {
+      name: 'location',
+    },
+    {
+      name: 'checkpoint',
+      list: {
+        fields: [
+          { name: 'name' },
+          { name: 'location.name', label: t('Location') },
+          { name: 'supervisor.name', label: t('Supervisor') },
+          { name: 'shift' },
+        ],
+      },
+    },
+    {
+      name: 'device',
+      list: {
+        fields: [{ name: 'name' }],
+      },
+    },
+    {
+      name: 'organization',
+    },
+    {
+      name: 'driver',
+    },
+    {
+      name: 'vehicle',
+    },
   ],
 });

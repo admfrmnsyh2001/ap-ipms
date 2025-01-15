@@ -22,7 +22,24 @@ export const schema = new Schema({
       name: 'role',
       fields: [
         { name: 'id', type: 'integer', primary: true, auto: 'increment' },
-        { name: 'name', type: 'string' },
+        { name: 'name', type: 'string', required: true },
+      ],
+    },
+    {
+      name: 'location',
+      fields: [
+        { name: 'id', type: 'integer', primary: true, auto: 'increment' },
+        { name: 'name', type: 'string', required: true },
+      ],
+    },
+    {
+      name: 'checkpoint',
+      fields: [
+        { name: 'id', type: 'integer', primary: true, auto: 'increment' },
+        { name: 'name', type: 'string', required: true },
+        { name: 'location', type: 'integer', required: true, relation: { collection: 'location', field: 'id' } },
+        { name: 'supervisor', type: 'integer', required: true, relation: { collection: 'user', field: 'id' } },
+        { name: 'shift', type: 'string' },
       ],
     },
   ],
