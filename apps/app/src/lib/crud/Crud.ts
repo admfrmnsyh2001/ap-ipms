@@ -151,12 +151,14 @@ export class Crud {
 
         const type = ['integer'].includes(field.type) ? 'number' : 'string';
 
+        const disabled = !!field.auto || (field.primary && kind === 'edit');
+
         result.push({
           name: field.name,
           type,
           label: detectLabel(field),
           required: field.required && !field.auto,
-          disabled: !!field.primary || !!field.auto,
+          disabled,
           relation: field.relation,
         });
       }

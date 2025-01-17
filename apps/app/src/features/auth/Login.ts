@@ -79,7 +79,8 @@ export class Login extends BasePage {
     try {
       await auth.login(model.username, model.password);
       Toast.open(t('Welcome'));
-      this.router.push('/');
+      const redirectTo = this.router.ctx.query.redirect ?? '/';
+      this.router.push(redirectTo);
     } catch (err) {
       console.error('submit err:', err);
       Toast.open(t('Unauthorized'), { variant: 'danger' });

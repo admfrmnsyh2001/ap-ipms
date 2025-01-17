@@ -1,10 +1,14 @@
 package com.lumbatech.androidhead
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.net.http.SslError
+import android.nfc.NfcAdapter
+import android.nfc.Tag
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -15,15 +19,18 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.SslErrorHandler
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.Date
+
 
 class MainActivity : AppCompatActivity() {
     private val TAG = this::class.java.simpleName
@@ -35,10 +42,15 @@ class MainActivity : AppCompatActivity() {
     private var clickCount = 0
     private var lastClickTime: Date? = null
     private var running = true
+    private var nfcAdapter: NfcAdapter? = null
+    private var pendingIntent: PendingIntent? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        Log.d(TAG, "on create")
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -58,18 +70,39 @@ class MainActivity : AppCompatActivity() {
 
         sharedPreferences = getSharedPreferences("AppPrefs", MODE_PRIVATE)
 
-        startUrl = sharedPreferences.getString("START_URL", "No URL set")
+        startUrl = sharedPreferences.getString("START_URL", "")
+        if (startUrl == "") {
+            startUrl = "invalid-page"
+        }
 
         prepareWebView()
+
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this)
+
+        if (nfcAdapter == null) {
+            Log.e(TAG, "nfc not supported")
+            return
+        }
+
+        pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        )
+
+        Log.d(TAG, "nfc supported")
     }
 
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     private fun prepareWebView() {
-        webView = findViewById<WebView>(R.id.webView)
+        webView = findViewById(R.id.webView)
 
         webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.webChromeClient = WebChromeClient()
 
-        webView.setOnTouchListener { v, event ->
+        webView.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_DOWN) {
                 val now = Date()
 
@@ -115,24 +148,89 @@ class MainActivity : AppCompatActivity() {
                 Log.d(TAG, "received err ${error?.errorCode} ${error?.description}")
                 loadStartUrl(5000)
             }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+
+                Log.d(TAG, "page finished")
+
+                view?.post {
+                    view.evaluateJavascript("document.title") { result ->
+                        Log.d(TAG, "Title of the page: $result")
+                    }
+                }
+            }
         }
     }
 
     override fun onStart() {
         super.onStart()
 
-        Log.d(TAG, "starting")
+        Log.d(TAG, "on start")
         running = true
         if (startUrl != currentUrl) {
             loadStartUrl(1000)
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        Log.d(TAG, "on resume")
+
+        val intentFilters = arrayOf(
+            IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED),
+            IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED),
+            IntentFilter(NfcAdapter.ACTION_TECH_DISCOVERED)
+        )
+
+        nfcAdapter?.enableForegroundDispatch(this, pendingIntent, intentFilters, null)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG, "on pause")
+
+        nfcAdapter?.disableForegroundDispatch(this)
+    }
+
     override fun onStop() {
         super.onStop()
 
-        Log.d(TAG, "stopping")
+        Log.d(TAG, "on stop")
         running = false
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+
+        Log.d(TAG, "new intent ${intent.action}")
+
+        if (intent.action != NfcAdapter.ACTION_TAG_DISCOVERED) {
+            return
+
+        }
+
+        Log.d(TAG, "tag discovered")
+        val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
+        } else {
+            intent.getParcelableExtra(NfcAdapter.EXTRA_TAG)
+        }
+
+        tag?.id?.let {
+            val tagValue = bytesToHex(it)
+            Log.d(TAG,"nfc tag $tagValue")
+            Toast.makeText(this, "NFC tag detected: $tagValue", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun bytesToHex(bytes: ByteArray): String {
+        val hex = StringBuilder()
+        for (b in bytes) {
+            hex.append(String.format("%02X", b))
+        }
+        return hex.toString()
     }
 
     fun openConfig() {
@@ -142,7 +240,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadStartUrl(delayMillis: Long) {
-        Log.d(TAG, "loading...")
+        Log.d(TAG, "load url...")
         webView.loadUrl(blankUrl)
 
         if (!running) {

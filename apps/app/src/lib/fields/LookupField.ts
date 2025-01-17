@@ -24,6 +24,12 @@ export class LookupField extends Field<string> {
   @property()
   protected lookup?: LookupFn;
 
+  @property()
+  protected labelpath = 'name';
+
+  @property()
+  protected valuepath = 'id';
+
   @state()
   private items?: Record<string, unknown>[];
 
@@ -46,8 +52,8 @@ export class LookupField extends Field<string> {
       <vaadin-combo-box class="form-control d-flex p-0 ${this.error ? 'is-invalid' : ''}"
         .disabled=${this.disabled}
         .value=${this.value ?? ''}
-        item-label-path="name"
-        item-value-path="id"
+        item-label-path=${this.labelpath}
+        item-value-path=${this.valuepath}
         .filteredItems=${this.items}
         @filter-changed=${this.onFilterChanged}
         @change=${this.onMutate}

@@ -32,7 +32,11 @@ export function authenticate(auth: Auth, opts?: AuthenticateOpts): Middleware {
       console.error('authenticate err', err);
 
       if (err instanceof UnauthorizedError) {
-        ctx.router.replace(redirectUnauthorized);
+        let redirectTo = redirectUnauthorized;
+        if (ctx.path !== '/') {
+          redirectTo += `?redirect=${ctx.path}`;
+        }
+        ctx.router.replace(redirectTo);
         return;
       }
       throw err;

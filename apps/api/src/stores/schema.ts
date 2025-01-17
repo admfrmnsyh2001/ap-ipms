@@ -11,7 +11,7 @@ export const schema = new Schema({
         { name: 'password', type: 'string', required: true, private: true },
         { name: 'first_name', type: 'string' },
         { name: 'last_name', type: 'string' },
-        { name: 'role', type: 'integer', required: true, relation: { collection: 'role', field: 'id' } },
+        { name: 'role', type: 'string', required: true, relation: { collection: 'role', field: 'id' } },
       ],
       indexes: [
         { unique: true, fields: ['username'] },
@@ -21,7 +21,7 @@ export const schema = new Schema({
     {
       name: 'role',
       fields: [
-        { name: 'id', type: 'integer', primary: true, auto: 'increment' },
+        { name: 'id', type: 'string', primary: true },
         { name: 'name', type: 'string', required: true },
       ],
     },

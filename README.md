@@ -29,3 +29,11 @@ pnpm --filter app dev
   - /storage
     - /upload
     - /files
+
+
+## Web
+
+- /login
+- /admin
+- /spv
+- /op

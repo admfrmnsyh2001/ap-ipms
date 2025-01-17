@@ -44,6 +44,7 @@ export class AuthService {
 
     const claims: AuthClaims = {
       sub: user.username,
+      role: user.role,
     };
 
     const exp = this.accessTokenTtl ? Math.floor(Date.now() / 1000) + this.accessTokenTtl : undefined;

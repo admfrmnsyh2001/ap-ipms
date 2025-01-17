@@ -17,6 +17,10 @@ router.use(title());
 router.use(layout());
 
 router.use(authenticate(auth));
+router.use((_, next) => {
+  console.info(auth.claims());
+  return next();
+});
 
 router.route(
   '/',
