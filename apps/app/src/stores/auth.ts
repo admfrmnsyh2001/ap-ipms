@@ -1,4 +1,69 @@
-import { api } from './api.js';
-import { ApiAuth } from '@lib/api/ApiAuth.js';
+import type { Auth, AuthClaims } from '@lib/auth/Auth.js';
+import { directusClient } from './directusClient.js';
+import { readMe, type AuthenticationClient, type RestClient } from '@directus/sdk';
+import { config } from './config.js';
+import { UnauthorizedError } from '@lib/auth/UnauthorizedError.js';
 
-export const auth = new ApiAuth(api);
+interface TokenClaims {
+  token: string;
+  claims: AuthClaims;
+}
+
+class DirectusAuth implements Auth {
+  private tokenClaims?: TokenClaims | null;
+
+  constructor(
+    // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+    private directusClient: AuthenticationClient<any> & RestClient<any>,
+    private authDomain: string,
+  ) {}
+
+  token(): string | null {
+    return this.tokenClaims?.token ?? null;
+  }
+
+  claims(): AuthClaims | null {
+    return this.tokenClaims?.claims ?? null;
+  }
+
+  async login(username: string, password: string): Promise<void> {
+    const email = `${username}@${this.authDomain}`;
+    await this.directusClient.login(email, password);
+
+    await this.prepareTokenClaims();
+  }
+
+  private async prepareTokenClaims() {
+    const token = await this.directusClient.getToken();
+    if (!token) {
+      throw new UnauthorizedError();
+    }
+
+    const user = await this.directusClient.request(readMe());
+
+    this.tokenClaims = {
+      token,
+      claims: {
+        sub: user.email,
+        ...user,
+      },
+    };
+  }
+
+  async authenticate(): Promise<void> {
+    if (this.tokenClaims === undefined) {
+      await this.prepareTokenClaims();
+    }
+
+    if (!this.tokenClaims) {
+      throw new UnauthorizedError();
+    }
+  }
+
+  async logout(): Promise<void> {
+    this.tokenClaims = null;
+    await this.directusClient.logout();
+  }
+}
+
+export const auth = new DirectusAuth(directusClient, config.authDomain);
