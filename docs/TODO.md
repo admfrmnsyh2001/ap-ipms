@@ -1,16 +1,17 @@
 # TODO
 
-- a: admin change config, central ip, location id, biostar ip, fr device id
-- a: admin crud user
-- a: admin crud role
-- c: admin crud organization
-- c: admin crud vehicle
-- c: admin crud driver
-- 
-- loc: all user sync
-- 
+## Admin Web
+
+- crud user
+- crud device
+- sync
+
+## Spv Web
+
 - spv review
-- 
+
+## Op Dev
+
 - op login with tap card and pin
 - op scan vehicle
 - op scan fr driver
@@ -18,3 +19,7 @@
 ## DONE
 
 - login 
+- crud organization
+- crud vehicle
+- crud driver
+- crud checkpoint

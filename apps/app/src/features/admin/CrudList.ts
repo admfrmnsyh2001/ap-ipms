@@ -9,6 +9,7 @@ import { html } from 'lit';
 export class CrudList extends BaseList {
   protected pageTitle = 'Item List';
   protected collection = '';
+  protected fields?: string[];
   protected canAdd = true;
   protected canEdit = true;
   protected canDelete = false;
@@ -56,14 +57,7 @@ export class CrudList extends BaseList {
   }
 
   protected async load(query: Query): Promise<QueryResult> {
-    // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-    const q: any = {};
-
-    if (query.search) {
-      q.search = query.search;
-    }
-
-    const items = await directusClient.request(readItems(this.collection, q));
+    const items = await directusClient.request(readItems(this.collection, query));
     return {
       items,
     };

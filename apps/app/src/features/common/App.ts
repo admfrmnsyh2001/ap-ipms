@@ -75,7 +75,8 @@ export class App extends LitElement {
           <div>
             Hi,
             <strong>
-              ${auth.claims()?.sub}
+              ${auth.claims()?.first_name}
+              ${auth.claims()?.last_name}
             </strong>
           </div>
         </div>

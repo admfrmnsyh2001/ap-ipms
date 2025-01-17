@@ -46,3 +46,63 @@ router.route(
   '/organization/:key/edit',
   lazy(() => import('../features/admin/OrganizationAdd.js')),
 );
+
+router.route(
+  '/vehicle',
+  lazy(() => import('../features/admin/VehicleList.js')),
+);
+
+router.route(
+  '/vehicle/-/add',
+  lazy(() => import('../features/admin/VehicleAdd.js')),
+);
+
+router.route(
+  '/vehicle/:key/edit',
+  lazy(() => import('../features/admin/VehicleAdd.js')),
+);
+
+router.route(
+  '/driver',
+  lazy(() => import('../features/admin/DriverList.js')),
+);
+
+router.route(
+  '/driver/-/add',
+  lazy(() => import('../features/admin/DriverAdd.js')),
+);
+
+router.route(
+  '/driver/:key/edit',
+  lazy(() => import('../features/admin/DriverAdd.js')),
+);
+
+router.route(
+  '/local',
+  lazy(() => import('../features/admin/LocalList.js')),
+);
+
+router.route(
+  '/local/-/add',
+  lazy(() => import('../features/admin/LocalAdd.js')),
+);
+
+router.route(
+  '/local/:key/edit',
+  lazy(() => import('../features/admin/LocalAdd.js')),
+);
+
+router.route(
+  '/checkpoint',
+  lazy(() => import('../features/admin/CheckpointList.js')),
+);
+
+router.route(
+  '/checkpoint/-/add',
+  lazy(() => import('../features/admin/CheckpointAdd.js')),
+);
+
+router.route(
+  '/checkpoint/:key/edit',
+  lazy(() => import('../features/admin/CheckpointAdd.js')),
+);
