@@ -29,18 +29,18 @@ export function createMenu(): MenuGroup[] {
           label: t('User'),
           icon: 'person',
         },
-        {
-          active: () => router.ctx.path.startsWith('/role'),
-          url: router.link('/role'),
-          label: t('Role'),
-          icon: 'people',
-        },
-        {
-          active: () => router.ctx.path.startsWith('/location'),
-          url: router.link('/location'),
-          label: t('Location'),
-          icon: 'geo',
-        },
+        // {
+        //   active: () => router.ctx.path.startsWith('/role'),
+        //   url: router.link('/role'),
+        //   label: t('Role'),
+        //   icon: 'people',
+        // },
+        // {
+        //   active: () => router.ctx.path.startsWith('/location'),
+        //   url: router.link('/location'),
+        //   label: t('Location'),
+        //   icon: 'geo',
+        // },
         {
           active: () => router.ctx.path.startsWith('/checkpoint'),
           url: router.link('/checkpoint'),

@@ -12,6 +12,8 @@ import type { ListAction } from './ListAction.js';
 import type { BulkAction } from './BulkAction.js';
 
 export abstract class BaseList<T extends object = Record<string, unknown>> extends BasePage {
+  protected pageTitle = 'List';
+
   protected loadingLabel = 'Loading...';
 
   protected abstract renderTableColumns(): unknown;

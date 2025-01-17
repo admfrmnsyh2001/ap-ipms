@@ -7,11 +7,11 @@ import { BasePage } from './BasePage.js';
 import { RecordField } from '@lib/fields/RecordField.js';
 
 export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
+  protected pageTitle = 'Form';
   protected submitLabel = 'Save';
   protected cancelLabel = 'Cancel';
 
   protected abstract renderLayout(): unknown;
-  protected abstract load(): Promise<T | undefined>;
   protected abstract submit(_value: T): Promise<Record<string, string>>;
 
   private initialValue?: T;
@@ -59,6 +59,10 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
     this.initialValue = this.value;
   }
 
+  protected load(): Promise<T | undefined> {
+    return Promise.resolve(undefined);
+  }
+
   protected render(): unknown {
     return html`
       <div class="container-fluid pt-3">
@@ -67,6 +71,8 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
             ${this.pageTitle ?? ''}
           </h1>
         </div>
+
+        ${this.renderActions()}
 
         <form @submit=${this.onFormSubmit}>
           <f-record-field
@@ -90,6 +96,10 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
     `;
   }
 
+  protected renderActions(): unknown {
+    return undefined;
+  }
+
   private onMutate(evt: Event) {
     const target = evt.target as RecordField;
     this.value = {
@@ -109,7 +119,7 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
 
     const ok = await this.requestSubmit();
     if (ok) {
-      this.router.pop();
+      this.close();
     }
   }
 
@@ -125,14 +135,22 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
       this.submitting = false;
       return true;
     } catch (err) {
-      console.error(err);
-      Toast.error(err);
+      this.handleError(err);
       this.submitting = false;
       return false;
     }
   }
 
+  protected handleError(err: unknown) {
+    console.error(err);
+    Toast.error(err);
+  }
+
   protected onCancel() {
+    this.close();
+  }
+
+  protected close() {
     this.router.pop();
   }
 }
