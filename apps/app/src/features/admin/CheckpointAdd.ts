@@ -9,7 +9,6 @@ import { CrudForm } from './CrudForm.js';
 
 @customElement('a-checkpoint-add')
 export class CheckpointAdd extends CrudForm {
-  protected pageTitle = t('Add Checkpoint');
   protected collection = 'checkpoint';
 
   protected renderLayout(): unknown {

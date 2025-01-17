@@ -57,6 +57,11 @@ export class CrudList extends BaseList {
   }
 
   protected async load(query: Query): Promise<QueryResult> {
+    if (!query.search) {
+      // biome-ignore lint/performance/noDelete: <explanation>
+      delete query.search;
+    }
+
     const items = await directusClient.request(readItems(this.collection, query));
     return {
       items,

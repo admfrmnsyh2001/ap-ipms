@@ -8,7 +8,6 @@ import { CrudForm } from './CrudForm.js';
 
 @customElement('a-local-add')
 export class LocalAdd extends CrudForm {
-  protected pageTitle = t('Add Local');
   protected collection = 'local';
 
   protected renderLayout(): unknown {

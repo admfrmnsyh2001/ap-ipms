@@ -7,7 +7,6 @@ import { CrudForm } from './CrudForm.js';
 
 @customElement('a-organization-add')
 export class OrganizationAdd extends CrudForm {
-  protected pageTitle = t('Add Organization');
   protected collection = 'organization';
 
   protected renderLayout(): unknown {

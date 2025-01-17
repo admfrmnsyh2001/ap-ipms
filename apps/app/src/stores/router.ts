@@ -33,6 +33,21 @@ router.route(
 );
 
 router.route(
+  '/user',
+  lazy(() => import('../features/admin/UserList.js')),
+);
+
+router.route(
+  '/user/-/add',
+  lazy(() => import('../features/admin/UserAdd.js')),
+);
+
+router.route(
+  '/user/:key/edit',
+  lazy(() => import('../features/admin/UserAdd.js')),
+);
+
+router.route(
   '/organization',
   lazy(() => import('../features/admin/OrganizationList.js')),
 );

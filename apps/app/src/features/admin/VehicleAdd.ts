@@ -8,7 +8,6 @@ import { CrudForm } from './CrudForm.js';
 
 @customElement('a-vehicle-add')
 export class VehicleAdd extends CrudForm {
-  protected pageTitle = t('Add Vehicle');
   protected collection = 'vehicle';
 
   protected renderLayout(): unknown {

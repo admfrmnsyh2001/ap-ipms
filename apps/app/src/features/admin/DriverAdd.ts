@@ -8,7 +8,6 @@ import { CrudForm } from './CrudForm.js';
 
 @customElement('a-driver-add')
 export class DriverAdd extends CrudForm {
-  protected pageTitle = t('Add Driver');
   protected collection = 'driver';
 
   protected renderLayout(): unknown {

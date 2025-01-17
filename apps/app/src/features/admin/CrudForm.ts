@@ -6,12 +6,14 @@ import { directusClient } from '@stores/directusClient.js';
 import { createItem, readItem, updateItem } from '@directus/sdk';
 
 export class CrudForm extends BaseForm {
-  protected pageTitle = t('Add Organization');
+  protected label?: string;
   protected collection = 'organization';
   protected kind = '';
 
   async routeCallback(): Promise<void> {
     this.kind = this.kind || this.router.ctx.params.key ? 'edit' : 'add';
+    this.label = this.label || detectLabel(this.collection);
+    this.pageTitle = this.kind === 'add' ? t(`Add ${this.label}`) : t(`Edit ${this.label}`);
 
     await super.routeCallback();
   }
@@ -94,4 +96,8 @@ export class CrudForm extends BaseForm {
 
     throw new Error(`unimplemented submit with kind: ${this.kind}`);
   }
+}
+
+function detectLabel(name: string): string {
+  return name[0].toUpperCase() + name.slice(1);
 }
