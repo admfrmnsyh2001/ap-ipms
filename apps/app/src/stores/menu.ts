@@ -4,6 +4,7 @@ import { router } from './router.js';
 import { Toast } from '@lib/components/Toast.js';
 import { config } from './config.js';
 import { auth } from './auth.js';
+import { ConfirmModal } from '@lib/components/ConfirmModal.js';
 
 const t = i18n.createTranslator('menu');
 
@@ -116,11 +117,21 @@ export function createMenu(): MenuGroup[] {
   groups.push({
     items: [
       {
+        active: () => router.ctx.path.startsWith('/chgpwd'),
+        label: t('Change Password'),
+        url: router.link(`/chgpwd?username=${auth.claims()?.username}`),
+      },
+      {
         variant: 'danger',
         label: t('Logout'),
         icon: 'door-closed',
         onClick: async (evt) => {
           evt.preventDefault();
+
+          const result = await ConfirmModal.show();
+          if (!result) {
+            return;
+          }
 
           await auth.logout();
           router.push('/login');

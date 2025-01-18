@@ -28,6 +28,11 @@ router.route(
 );
 
 router.route(
+  '/chgpwd',
+  lazy(() => import('../features/auth/ChangePassword.js')),
+);
+
+router.route(
   '/test',
   lazy(() => import('../features/common/Test.js')),
 );

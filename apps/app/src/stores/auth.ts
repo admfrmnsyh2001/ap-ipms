@@ -45,6 +45,7 @@ class DirectusAuth implements Auth {
       token,
       claims: {
         sub: user.email,
+        username: user.email.split('@')[0],
         ...user,
       },
     };
