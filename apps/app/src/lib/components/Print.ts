@@ -17,7 +17,6 @@ export class Print extends LitElement {
   async print() {
     await this.prepare();
 
-    // eslint-disable-next-line iframe-missing-sandbox
     const iframe = document.createElement('iframe');
     getContainer().appendChild(iframe);
 

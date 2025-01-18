@@ -135,13 +135,13 @@ export abstract class BaseForm<T = Record<string, unknown>> extends BasePage {
       this.submitting = false;
       return true;
     } catch (err) {
-      this.handleError(err);
+      this.errorCallback(err);
       this.submitting = false;
       return false;
     }
   }
 
-  protected handleError(err: unknown) {
+  protected errorCallback(err: unknown) {
     console.error(err);
     Toast.error(err);
   }

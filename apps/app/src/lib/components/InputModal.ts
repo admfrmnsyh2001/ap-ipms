@@ -13,6 +13,11 @@ export class InputModal extends CardModal<string> {
   @query('#input')
   input!: HTMLInputElement;
 
+  protected firstUpdated(): void {
+    const input = this.shadowRoot?.querySelector('input') as HTMLInputElement;
+    input.focus();
+  }
+
   protected renderCardBody(): unknown {
     return html`
       <form @submit=${this.onSubmit}>

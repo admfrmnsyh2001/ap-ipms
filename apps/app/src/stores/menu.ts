@@ -47,12 +47,12 @@ export function createMenu(): MenuGroup[] {
           label: t('Checkpoint'),
           icon: 'clipboard-check',
         },
-        {
-          active: () => router.ctx.path.startsWith('/device'),
-          url: router.link('/device'),
-          label: t('Device'),
-          icon: 'pc-display',
-        },
+        // {
+        //   active: () => router.ctx.path.startsWith('/device'),
+        //   url: router.link('/device'),
+        //   label: t('Device'),
+        //   icon: 'pc-display',
+        // },
       ],
     },
 
@@ -88,13 +88,13 @@ export function createMenu(): MenuGroup[] {
         {
           active: () => router.ctx.path.startsWith('/reports/daily'),
           url: router.link('/reports/daily'),
-          label: t('Daily Report'),
+          label: t('Daily'),
           icon: 'list-task',
         },
         {
           active: () => router.ctx.path.startsWith('/reports/monthly'),
           url: router.link('/reports/monthly'),
-          label: t('Monthly Report'),
+          label: t('Monthly'),
           icon: 'calendar',
         },
       ],

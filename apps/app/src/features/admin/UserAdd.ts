@@ -5,6 +5,7 @@ import '@lib/fields/TextField.js';
 import '@lib/fields/TextareaField.js';
 import './DirectusLookupField.js';
 import './DirectusRoleField.js';
+import './CardField.js';
 import { CrudForm } from './CrudForm.js';
 import { directusClient } from '@stores/directusClient.js';
 import { createUser, readUser, updateUser } from '@directus/sdk';
@@ -34,6 +35,14 @@ export class LocalAdd extends CrudForm {
             label=${t('Username')}
             required
           ></f-text-field>
+        </div>
+
+        <div class="col">
+          <a-card-field
+            name="card_id"
+            label=${t('Card ID')}
+            required
+          ></a-card-field>
         </div>
       </div>
 
@@ -92,6 +101,7 @@ export class LocalAdd extends CrudForm {
         role: user.role,
         first_name: user.first_name,
         last_name: user.last_name,
+        card_id: user.description,
       };
     }
   }
@@ -104,6 +114,7 @@ export class LocalAdd extends CrudForm {
         last_name: value.last_name as string,
         password: value.password as string,
         role: value.role as string,
+        description: value.card_id as string,
       };
       await directusClient.request(createUser(user));
       return {};
@@ -115,6 +126,7 @@ export class LocalAdd extends CrudForm {
         first_name: value.first_name,
         last_name: value.last_name,
         role: value.role,
+        description: value.card_id,
       };
 
       if (value.password) {

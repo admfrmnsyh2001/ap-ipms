@@ -4,7 +4,7 @@ import { customElement } from 'lit/decorators.js';
 import { CrudList } from './CrudList.js';
 import type { Query, QueryResult } from '@lib/fw/Query.js';
 import { directusClient } from '@stores/directusClient.js';
-import { readUsers } from '@directus/sdk';
+import { deleteUser, readUsers } from '@directus/sdk';
 
 @customElement('a-user-list')
 export class UserList extends CrudList {
@@ -29,6 +29,10 @@ export class UserList extends CrudList {
         </div>
       </td>
     `;
+  }
+
+  protected async removeItem(item: Record<string, unknown>): Promise<void> {
+    await directusClient.request(deleteUser(item.id as string));
   }
 
   protected async load(query: Query): Promise<QueryResult> {

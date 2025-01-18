@@ -187,8 +187,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
       await action.execute(item, index);
       await this.requestLoad();
     } catch (err) {
-      const message = err instanceof Error ? err.message : `${err}`;
-      Toast.open(message, { variant: 'danger' });
+      this.errorCallback(err);
     } finally {
       target.processing = false;
     }
@@ -208,8 +207,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
       await action.execute();
       await this.requestLoad();
     } catch (err) {
-      const message = err instanceof Error ? err.message : `${err}`;
-      Toast.open(message, { variant: 'danger' });
+      this.errorCallback(err);
     } finally {
       target.processing = false;
     }
@@ -283,8 +281,15 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
     } catch (err) {
       console.error(err);
       toast.close();
-      Toast.error(err);
+      this.errorCallback(err);
     }
+  }
+
+  protected errorCallback(err: unknown) {
+    console.error(err);
+    // const message = err instanceof Error ? err.message : `${err}`;
+    // Toast.open(message, { variant: 'danger' });
+    Toast.error(err);
   }
 }
 

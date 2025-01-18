@@ -12,7 +12,7 @@ export class CrudList extends BaseList {
   protected fields?: string[];
   protected canAdd = true;
   protected canEdit = true;
-  protected canDelete = false;
+  protected canRemove = true;
 
   async routeCallback(): Promise<void> {
     if (this.canAdd) {
@@ -32,7 +32,7 @@ export class CrudList extends BaseList {
       });
     }
 
-    if (this.canDelete) {
+    if (this.canRemove) {
       this.itemActions.push({
         variant: 'danger',
         label: 'Remove',
@@ -42,12 +42,16 @@ export class CrudList extends BaseList {
           if (!confirmed) {
             return;
           }
-          await directusClient.request(deleteItem(this.collection, item.id as string));
+          await this.removeItem(item);
         },
       });
     }
 
     await super.routeCallback();
+  }
+
+  protected async removeItem(item: Record<string, unknown>) {
+    await directusClient.request(deleteItem(this.collection, item.id as string));
   }
 
   protected renderTableColumns(): unknown {
@@ -67,4 +71,23 @@ export class CrudList extends BaseList {
       items,
     };
   }
+
+  protected errorCallback(err: unknown): void {
+    if (isDirectusError(err)) {
+      const message = err.errors.map((err) => err.message).join('. ');
+      super.errorCallback(message);
+      return;
+    }
+
+    super.errorCallback(err);
+  }
+}
+
+interface DirectusError {
+  errors: Error[];
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+function isDirectusError(err: any): err is DirectusError {
+  return err.errors;
 }

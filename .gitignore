@@ -11,3 +11,4 @@ dev-dist
 
 # secret
 .env
+*.bak
