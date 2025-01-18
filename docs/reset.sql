@@ -1,4 +1,4 @@
-DROP TABLE `adminevent`
+DROP TABLE `adminevent`;
 CREATE TABLE `adminevent` (
     `id` integer not null primary key autoincrement, 
     `name` varchar(255) null, 
@@ -8,7 +8,7 @@ CREATE TABLE `adminevent` (
     `at` datetime null
 );
 
-DROP TABLE `local_adminevent`
+DROP TABLE `local_adminevent`;
 CREATE TABLE `local_adminevent` (
     `id` integer not null primary key autoincrement, 
     `name` varchar(255) null, 
