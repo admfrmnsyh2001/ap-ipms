@@ -41,7 +41,6 @@ export class LocalAdd extends CrudForm {
           <a-card-field
             name="card_id"
             label=${t('Card ID')}
-            required
           ></a-card-field>
         </div>
       </div>
@@ -51,6 +50,7 @@ export class LocalAdd extends CrudForm {
           <f-text-field
             name="first_name"
             label=${t('First Name')}
+            required
           ></f-text-field>
         </div>
 
@@ -58,6 +58,7 @@ export class LocalAdd extends CrudForm {
           <f-text-field
             name="last_name"
             label=${t('Last Name')}
+            required
           ></f-text-field>
         </div>
       </div>

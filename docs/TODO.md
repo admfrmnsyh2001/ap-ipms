@@ -2,9 +2,8 @@
 
 ## Admin Web
 
-- crud user
 - crud device
-- sync
+- sync tx
 
 ## Spv Web
 
@@ -23,3 +22,5 @@
 - crud vehicle
 - crud driver
 - crud checkpoint
+- crud user
+- sync adminevent

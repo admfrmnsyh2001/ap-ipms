@@ -3,6 +3,7 @@ import { html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import '@lib/fields/TextField.js';
 import '@lib/fields/TextareaField.js';
+import './DirectusFileField.js';
 import './DirectusLookupField.js';
 import { CrudForm } from './CrudForm.js';
 
@@ -40,6 +41,28 @@ export class DriverAdd extends CrudForm {
             label=${t('Identity Number')}
             required
           ></f-text-field>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <f-textarea-field
+            name="address"
+            label=${t('Address')}
+            required
+          ></f-textarea-field>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <a-dfile-field
+            name="photo"
+            label=${t('Photo')}
+            accept="image/*"
+            preview
+            required
+          ></a-dfile-field>
         </div>
       </div>
 

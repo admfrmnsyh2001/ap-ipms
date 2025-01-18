@@ -6,7 +6,7 @@ interface BaseItem {
   icon?: string;
   label: string;
   active?(): boolean;
-  hidden?: boolean;
+  hidden?(): boolean;
 }
 
 interface LinkItem extends BaseItem {
@@ -23,7 +23,7 @@ export interface MenuGroup {
   label?: string;
   icon?: string;
   items: MenuItem[];
-  hidden?: boolean;
+  hidden?(): boolean;
 }
 
 function isButtonItem(item: MenuItem): item is ButtonItem {
@@ -68,7 +68,7 @@ export class Menu extends LitElement {
   }
 
   private renderLinkGroup(group: MenuGroup) {
-    if (group.hidden) {
+    if (group.hidden?.()) {
       return;
     }
 
@@ -100,7 +100,7 @@ export class Menu extends LitElement {
   }
 
   private renderLink(item: MenuItem) {
-    if (item.hidden) {
+    if (item.hidden?.()) {
       return;
     }
 

@@ -78,6 +78,7 @@ export class App extends LitElement {
               ${auth.claims()?.first_name}
               ${auth.claims()?.last_name}
             </strong>
+            (${auth.claims()?.role.name})
           </div>
         </div>
         <c-menu .groups=${this.menu}></c-menu>

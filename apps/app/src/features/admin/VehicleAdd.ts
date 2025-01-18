@@ -4,6 +4,8 @@ import { customElement } from 'lit/decorators.js';
 import '@lib/fields/TextField.js';
 import '@lib/fields/TextareaField.js';
 import './DirectusLookupField.js';
+import './DirectusFileField.js';
+import './CardField.js';
 import { CrudForm } from './CrudForm.js';
 
 @customElement('a-vehicle-add')
@@ -25,20 +27,42 @@ export class VehicleAdd extends CrudForm {
 
       <div class="row mb-3">
         <div class="col">
-          <f-text-field
-            name="license_plate"
-            label=${t('License Plate')}
+          <a-dfile-field
+            name="photo"
+            label=${t('Photo')}
+            accept="image/*"
+            preview
             required
-          ></f-text-field>
+          ></a-dfile-field>
         </div>
       </div>
 
       <div class="row mb-3">
         <div class="col">
           <f-text-field
+            name="license_plate"
+            label=${t('License Plate')}
+            required
+          ></f-text-field>
+        </div>
+
+        <div class="col">
+          <a-card-field
+            name="sticker"
+            label=${t('Sticker')}
+            required
+          ></a-card-field>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <a-dlookup-field
             name="type"
             label=${t('Type')}
-          ></f-text-field>
+            collection="vehicle_type"
+            required
+          ></a-dlookup-field>
         </div>
 
         <div class="col">

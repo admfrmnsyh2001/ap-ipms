@@ -39,13 +39,18 @@ class DirectusAuth implements Auth {
       throw new UnauthorizedError();
     }
 
-    const user = await this.directusClient.request(readMe());
+    const user = await this.directusClient.request(
+      readMe({
+        fields: ['*', 'role.id', 'role.name'],
+      }),
+    );
 
     this.tokenClaims = {
       token,
       claims: {
         sub: user.email,
         username: user.email.split('@')[0],
+        card_id: user.description,
         ...user,
       },
     };

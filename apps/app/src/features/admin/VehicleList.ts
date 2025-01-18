@@ -11,7 +11,7 @@ export class VehicleList extends CrudList {
 
   protected renderTableColumns(): unknown {
     return html`
-      <c-table-column name="type" label=${t('Type')}></c-table-column>
+      <c-table-column name="type.name" label=${t('Type')}></c-table-column>
       <c-table-column name="organization.name" label=${t('Organization')}></c-table-column>
       <c-table-column name="license_plate" label=${t('License Plate')}></c-table-column>
       <c-table-column name="status" label=${t('Status')}></c-table-column>
@@ -19,7 +19,7 @@ export class VehicleList extends CrudList {
   }
 
   protected load(query: Query): Promise<QueryResult> {
-    query.fields = ['*', 'organization.name'];
+    query.fields = ['*', 'type.name', 'organization.name'];
     return super.load(query);
   }
 }

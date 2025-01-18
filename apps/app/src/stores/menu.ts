@@ -2,7 +2,6 @@ import type { MenuGroup } from '@lib/components/Menu.js';
 import { i18n } from './i18n.js';
 import { router } from './router.js';
 import { Toast } from '@lib/components/Toast.js';
-import { config } from './config.js';
 import { auth } from './auth.js';
 import { ConfirmModal } from '@lib/components/ConfirmModal.js';
 
@@ -19,10 +18,13 @@ export function createMenu(): MenuGroup[] {
         },
       ],
     },
+  ];
 
+  groups.push(
     {
       label: t('Settings'),
       icon: 'gear',
+      hidden: () => auth.claims()?.role.name !== 'Administrator',
       items: [
         {
           active: () => router.ctx.path.startsWith('/user'),
@@ -60,6 +62,7 @@ export function createMenu(): MenuGroup[] {
     {
       label: t('Administration'),
       icon: 'person-lock',
+      hidden: () => auth.claims()?.role.name !== 'Administrator',
       items: [
         {
           active: () => router.ctx.path.startsWith('/organization'),
@@ -85,6 +88,7 @@ export function createMenu(): MenuGroup[] {
     {
       label: t('Reporting'),
       icon: 'file-earmark-bar-graph',
+      hidden: () => auth.claims()?.role.name !== 'Administrator',
       items: [
         {
           active: () => router.ctx.path.startsWith('/reports/daily'),
@@ -100,19 +104,32 @@ export function createMenu(): MenuGroup[] {
         },
       ],
     },
-  ];
 
-  if (config.dev) {
-    groups.push({
+    {
+      label: t('Supervisor'),
+      icon: 'gear',
+      hidden: () => auth.claims()?.role.name !== 'Supervisor',
       items: [
         {
-          active: () => router.ctx.path.startsWith('/test'),
-          label: 'Test',
-          url: router.link('/test'),
+          active: () => router.ctx.path.startsWith('/spv/review'),
+          label: 'Review',
+          url: router.link('/review'),
         },
       ],
-    });
-  }
+    },
+  );
+
+  // if (config.dev) {
+  //   groups.push({
+  //     items: [
+  //       {
+  //         active: () => router.ctx.path.startsWith('/test'),
+  //         label: 'Test',
+  //         url: router.link('/test'),
+  //       },
+  //     ],
+  //   });
+  // }
 
   groups.push({
     items: [
