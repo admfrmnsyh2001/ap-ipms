@@ -1,21 +1,46 @@
+import { readItem } from '@directus/sdk';
+import { createStaticClient } from './directusClient.js';
+
 class Device {
-  private _checkpoint?: string;
+  private cpId?: string;
+  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+  private cpData: any;
 
-  get checkpoint(): string {
-    if (this._checkpoint === undefined) {
-      this._checkpoint = localStorage.getItem('checkpoint') ?? '';
+  get checkpointData() {
+    if (!this.cpData) {
+      throw new Error('undefined checkpoint');
     }
-
-    return this._checkpoint;
+    return this.cpData;
   }
 
-  async setCheckpoint(checkpoint: string) {
-    if (!checkpoint) {
-      throw new Error('invalid checkpoint');
+  get checkpointId(): string {
+    if (this.cpId === undefined) {
+      this.cpId = localStorage.getItem('checkpoint') ?? '';
     }
 
-    this._checkpoint = checkpoint;
+    if (!this.cpId) {
+      throw new Error('undefined checkpoint id');
+    }
+
+    return this.cpId;
+  }
+
+  set checkpointId(checkpoint: string) {
+    if (!checkpoint) {
+      throw new Error('invalid checkpoint id');
+    }
+
+    this.cpId = checkpoint;
     localStorage.setItem('checkpoint', checkpoint);
+  }
+
+  async initialize() {
+    if (this.cpData) {
+      return;
+    }
+
+    const client = createStaticClient();
+    this.cpData = await client.request(readItem('checkpoint', this.checkpointId));
   }
 }
 

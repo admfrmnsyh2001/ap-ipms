@@ -24,12 +24,10 @@ router.use(async (ctx, next) => {
 
   try {
     if (ctx.path === '/op' && ctx.query.checkpoint) {
-      await device.setCheckpoint(ctx.query.checkpoint);
+      device.checkpointId = ctx.query.checkpoint;
     }
 
-    if (!device.checkpoint) {
-      throw new Error('invalid checkpoint');
-    }
+    await device.initialize();
   } catch (err) {
     Toast.error(err);
   }
@@ -173,5 +171,10 @@ router.route(
 
 router.route(
   '/op/normal',
-  lazy(() => import('../features/op/Normal.js')),
+  lazy(() => import('../features/op/NormalVehicle.js')),
+);
+
+router.route(
+  '/op/normal/driver',
+  lazy(() => import('../features/op/NormalDriver.js')),
 );

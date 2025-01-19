@@ -3,7 +3,7 @@
 ## Admin Web
 
 - crud device
-- sync tx
+- sync cpevent
 - on supervisor card tap, bypass emergency
 
 ## Spv Web

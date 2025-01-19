@@ -9,8 +9,7 @@ import { auth } from '@stores/auth.js';
 import { BasePage } from '@lib/fw/BasePage.js';
 import type { Rule } from '@lib/fields/Rule.js';
 import { directusClient } from '@stores/directusClient.js';
-import { config } from '@stores/config.js';
-import { updateMe, updateUser } from '@directus/sdk';
+import { updateMe } from '@directus/sdk';
 
 const t = i18n.createTranslator('auth');
 

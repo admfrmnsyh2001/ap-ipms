@@ -35,10 +35,18 @@ export class Home extends OpPage {
           </a>
         </div>
         
-        <div class="mb-3">
-          <button @click=${this.onLogoutClick} class="btn btn-danger btn-lg w-100">
-            ${t('Logout')}
-          </button>
+        <div class="mb-3 row">
+          <!-- <div class="col">
+            <a href="/chgpwd?username=${auth.claims()?.username}&redirect=/op" 
+              class="btn btn-primary btn-lg w-100">
+              ${t('Change PIN')}
+            </a>
+          </div> -->
+          <div class="col">
+            <button @click=${this.onLogoutClick} class="btn btn-danger btn-lg w-100">
+              ${t('Logout')}
+            </button>
+          </div>
         </div>
       </div>
     `;
