@@ -10,15 +10,58 @@ export default defineEndpoint({
     const logger = ctx.logger;
     const centralUrl = ctx.env.APP_CENTRAL_URL;
     const centralToken = ctx.env.APP_CENTRAL_TOKEN;
+    const localId = ctx.env.APP_LOCAL;
     const hasCentral = Boolean(centralUrl);
+
+    // as central
+
+    router.get('/central/cpevent', async (rCtx, res) => {
+      const local = rCtx.query.local as string;
+      if (!local) {
+        res.status(400).send({ message: 'undefined local' });
+        return;
+      }
+
+      const repo = await lookupRepository(ctx, 'central_cpevent');
+      const [row] = await repo.readByQuery({
+        filter: {
+          local: { _eq: local },
+        },
+        sort: ['-index'],
+        limit: 1,
+      });
+
+      res.send({
+        lastId: row?.index ?? 0,
+      });
+    });
+
+    router.post('/central/cpevent', async (rCtx, res) => {
+      const local = rCtx.query.local as string;
+      const repo = await lookupRepository(ctx, 'central_cpevent');
+      for (const row of rCtx.body) {
+        await repo.createOne({
+          local,
+          checkpoint: row.checkpoint,
+          index: row.id,
+          cp_type: row.cp_type,
+          activity_type: row.activity_type,
+          by: row.by,
+          approved_by: row.approved_by,
+          at: row.at,
+          payload: row.payload,
+        });
+      }
+      res.send({});
+    });
 
     if (!hasCentral) {
       return;
     }
 
-    const adminEventSync = new AdminEventSync(ctx, centralUrl, centralToken);
+    // as local
 
-    logger.info('starting ipms endpoints...');
+    const adminEventSync = new AdminEventSync(ctx, centralUrl, centralToken);
 
     router.get('/sync/adminevent', async (_, res) => {
       try {
@@ -29,6 +72,57 @@ export default defineEndpoint({
         const message = err instanceof Error ? err.message : `${err}`;
         res.status(400).send({ message });
       }
+    });
+
+    router.get('/sync/cpevent', async (_, res) => {
+      const url = `${centralUrl}/ipms/central/cpevent?local=${localId}`;
+      const resp = await fetch(url, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${centralToken}`,
+        },
+      });
+
+      if (!resp.ok) {
+        throw new DomainError('invalid central adminevent result');
+      }
+      const { lastId } = await resp.json();
+
+      const repo = await lookupRepository(ctx, 'cpevent');
+      const rows = await repo.readByQuery({
+        filter: {
+          id: { _gt: lastId },
+        },
+        sort: ['id'],
+        limit: -1,
+      });
+
+      if (rows.length === 0) {
+        return res.send({});
+      }
+
+      try {
+        const url = `${centralUrl}/ipms/central/cpevent?local=${localId}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${centralToken}`,
+          },
+          body: JSON.stringify(rows),
+        });
+
+        if (!resp.ok) {
+          throw new DomainError('invalid central cpevent result');
+        }
+      } catch (err) {
+        console.error('err', err);
+
+        res.send({ xxx: 'xxx' });
+        return;
+      }
+
+      res.send({});
     });
   },
 });

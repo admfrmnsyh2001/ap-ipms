@@ -2,19 +2,23 @@
 
 ## Admin Web
 
-- crud device
-- sync cpevent
-- on supervisor card tap, bypass emergency
+- on bypass, do insert new bypass report
+- crud temp
+- daily report
+- monthly report
+- first check do redirect to bypass https
 
 ## Spv Web
 
-- spv review
+- spv approval list
+- spv approval detail (approve/reject with notes)
+- spv bypass report list
+- spv bypass report process 
+- spv dashboard, show pending bypass report count, sync button, daily bus, truck, ...
+- auto sync
 
 ## Op Dev
 
-- op login with tap card and pin
-- op scan vehicle
-- op scan fr driver
 
 ## DONE
 
@@ -25,3 +29,7 @@
 - crud checkpoint
 - crud user
 - sync adminevent
+- op scan vehicle
+- op scan fr driver
+- op login with tap card and pin
+- sync cpevent
