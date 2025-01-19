@@ -72,22 +72,30 @@ export default defineHook(async (hooks, ctx) => {
       return;
     }
 
-    // const userId = data.Event.user_id.user_id;
+    // if (eventType === IDENTIFY_SUCCESS_FINGERPRINT) {
+    if (eventType === IDENTIFY_SUCCESS_FACE) {
+      const userId = data.Event.user_id.user_id;
+      const deviceId = data.Event.device_id.id;
 
-    // const [accessControl] = await accessControlService.readByQuery({
-    //   filter: {
-    //     biostar_user_id: { _eq: Number(userId) },
-    //   },
-    // });
-    // if (!accessControl) {
-    //   return;
-    // }
+      const checkpointRepo = await lookupRepository(ctx, 'checkpoint');
+      const [cp] = await checkpointRepo.readByQuery({
+        filter: {
+          ac_device_id: { _eq: deviceId },
+        },
+      });
+      if (!cp) {
+        return;
+      }
 
-    // await faceRecognitionService.createOne({
-    //   visit_id: accessControl.id,
-    //   biostar_user_id: accessControl.biostar_user_id,
-    //   at: new Date(),
-    // });
+      const bevRepo = await lookupRepository(ctx, 'biostar_event');
+      await bevRepo.createOne({
+        type: 'FaceDetected',
+        checkpoint: cp.id,
+        biostar_user: userId,
+        at: new Date(),
+      });
+      return;
+    }
   });
 });
 
