@@ -4,6 +4,7 @@
 
 - crud device
 - sync tx
+- on supervisor card tap, bypass emergency
 
 ## Spv Web
 

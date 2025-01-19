@@ -170,3 +170,8 @@ router.route(
   '/op/login',
   lazy(() => import('../features/op/Login.js')),
 );
+
+router.route(
+  '/op/normal',
+  lazy(() => import('../features/op/Normal.js')),
+);
