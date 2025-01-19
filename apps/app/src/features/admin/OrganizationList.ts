@@ -14,7 +14,6 @@ export class OrganizationList extends CrudList {
       <c-table-column name="contact_person" label=${t('CP')}></c-table-column>
       <c-table-column name="phone" label=${t('Phone')}></c-table-column>
       <c-table-column name="email" label=${t('Email')}></c-table-column>
-      <c-table-column name="status" label=${t('Status')}></c-table-column>
     `;
   }
 }
