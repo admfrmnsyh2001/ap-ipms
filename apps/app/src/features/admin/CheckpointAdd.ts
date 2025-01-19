@@ -61,11 +61,18 @@ export class CheckpointAdd extends CrudForm {
           <f-text-field
             name="rb_ip"
             label=${t('Roadblocker Controller IP')}
-            required
           ></f-text-field>
         </div>
       </div>
 
+      <div class="row mb-3">
+        <div class="col">
+          <f-text-field
+            name="ac_device_id"
+            label=${t('Access Control Device ID')}
+          ></f-text-field>
+        </div>
+      </div>
     `;
   }
 }

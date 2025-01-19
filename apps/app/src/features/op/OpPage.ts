@@ -16,9 +16,9 @@ export abstract class OpPage extends BasePage {
         <div class="op-head">
           <div class="d-flex">
             <div class="flex-grow-1">
-              <a href="/op">
-                <img src=${logo} alt="injourney airports" width="150" class="m-3">
-              </a>
+              <!-- <a href="/op"> -->
+              <img src=${logo} alt="injourney airports" width="150" class="m-3">
+              <!-- </a> -->
             </div>
             <div class="m-3 d-flex align-items-center">
               ${this.renderWelcome()}
