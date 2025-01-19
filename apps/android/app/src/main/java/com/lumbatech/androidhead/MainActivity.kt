@@ -94,6 +94,26 @@ class MainActivity : AppCompatActivity() {
         Log.d(TAG, "nfc supported")
     }
 
+    override fun onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack() // Kembali ke halaman sebelumnya di WebView
+        } else {
+            super.onBackPressed() // Keluar dari activity
+        }
+    }
+
+//    override fun onDestroy() {
+//        webView.stopLoading()
+//        webView.loadUrl("about:blank")
+//        webView.clearHistory()
+//        webView.removeAllViews()
+//        webView.destroyDrawingCache()
+//        webView.removeJavascriptInterface("webhead");
+//        webView.destroy()
+//
+//        super.onDestroy()
+//    }
+
     @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     private fun prepareWebView() {
         webView = findViewById(R.id.webView)
@@ -155,9 +175,7 @@ class MainActivity : AppCompatActivity() {
                 Log.d(TAG, "page finished")
 
                 view?.post {
-                    view.evaluateJavascript("document.title") { result ->
-                        Log.d(TAG, "Title of the page: $result")
-                    }
+                    view.evaluateJavascript("window.nfcTagCallback = () => undefined;", null)
                 }
             }
         }
@@ -222,6 +240,10 @@ class MainActivity : AppCompatActivity() {
             val tagValue = bytesToHex(it)
             Log.d(TAG,"nfc tag $tagValue")
             Toast.makeText(this, "NFC tag detected: $tagValue", Toast.LENGTH_SHORT).show()
+
+            webView.post {
+                webView.evaluateJavascript("window.nfcTagCallback('$tagValue');", null)
+            }
         }
     }
 

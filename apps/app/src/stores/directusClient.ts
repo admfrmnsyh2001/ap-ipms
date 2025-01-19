@@ -1,4 +1,4 @@
-import { authentication, createDirectus, realtime, rest } from '@directus/sdk';
+import { authentication, createDirectus, realtime, rest, staticToken } from '@directus/sdk';
 import { config } from './config.js';
 
 export const directusClient = createDirectus(config.directusUrl)
@@ -22,3 +22,7 @@ export const directusClient = createDirectus(config.directusUrl)
   )
   .with(rest())
   .with(realtime());
+
+export function createStaticClient() {
+  return createDirectus(config.directusUrl).with(staticToken(config.directusStaticToken)).with(rest()).with(realtime());
+}

@@ -12,8 +12,8 @@ const DEFAULT_IGNORE_CALLBACK: IgnoreCallback = (path) => {
 };
 
 interface AuthenticateOpts {
-  ignore: IgnoreCallback;
-  redirectUnauthorized: string;
+  ignore?: IgnoreCallback;
+  redirectUnauthorized?: string;
 }
 
 export function authenticate(auth: Auth, opts?: AuthenticateOpts): Middleware {

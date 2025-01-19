@@ -6,6 +6,8 @@ import { splash } from '@lib/router/middlewares/splash.js';
 import { auth } from './auth.js';
 import { authenticate } from '@lib/auth/authenticate.js';
 import { lazy } from '@lib/router/routes/lazy.js';
+import { device } from './device.js';
+import { Toast } from '@lib/components/Toast.js';
 
 export const router = new Router({
   base: config.baseUrl,
@@ -15,7 +17,39 @@ router.use(splash());
 router.use(title());
 router.use(layout());
 
-router.use(authenticate(auth));
+router.use(async (ctx, next) => {
+  if (!ctx.path.startsWith('/op')) {
+    return next();
+  }
+
+  try {
+    if (ctx.path === '/op' && ctx.query.checkpoint) {
+      await device.setCheckpoint(ctx.query.checkpoint);
+    }
+
+    if (!device.checkpoint) {
+      throw new Error('invalid checkpoint');
+    }
+  } catch (err) {
+    Toast.error(err);
+  }
+  await next();
+});
+
+const isOp = location.pathname.startsWith('/op');
+router.use(
+  authenticate(auth, {
+    ignore: (path) => {
+      if (path === '/login') return true;
+      if (path === '/chgpwd') return true;
+      if (path === '/op/login') return true;
+      if (path === '/op/config') return true;
+      if (path.startsWith('/pub/')) return true;
+      return false;
+    },
+    redirectUnauthorized: isOp ? '/op/login' : '/login',
+  }),
+);
 
 router.route(
   '/',
@@ -125,4 +159,14 @@ router.route(
 router.route(
   '/checkpoint/:key/edit',
   lazy(() => import('../features/admin/CheckpointAdd.js')),
+);
+
+router.route(
+  '/op',
+  lazy(() => import('../features/op/Home.js')),
+);
+
+router.route(
+  '/op/login',
+  lazy(() => import('../features/op/Login.js')),
 );

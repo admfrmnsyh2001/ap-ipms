@@ -1,9 +1,14 @@
 import type { Middleware } from '../Router.js';
 
-const DEFAULT_DELAY = 0;
+const DEFAULT_DELAY = 300;
 
-export function splash(el?: HTMLElement, delay = DEFAULT_DELAY): Middleware {
-  const splashEl = el ?? document.getElementById('splashCover') ?? undefined;
+interface SplashOpts {
+  el?: HTMLElement;
+  delay?: number;
+}
+
+export function splash(opts?: SplashOpts): Middleware {
+  const splashEl = opts?.el ?? document.getElementById('splashCover') ?? undefined;
   if (!splashEl) {
     throw new Error('no splash cover');
   }
@@ -19,6 +24,6 @@ export function splash(el?: HTMLElement, delay = DEFAULT_DELAY): Middleware {
 
     firstTime = false;
 
-    setTimeout(() => splashEl.parentElement?.removeChild(splashEl), delay);
+    setTimeout(() => splashEl.parentElement?.removeChild(splashEl), opts?.delay ?? DEFAULT_DELAY);
   };
 }

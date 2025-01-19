@@ -80,3 +80,8 @@ c-menu .list-group-item.active {
 c-menu .list-group-item-danger {
   background-color: #AD2000;
 }
+
+.op-head {
+  background: linear-gradient(-45deg, #04B0C0 0%, #8CC63F 80%, #006CB6 100%);
+  color: white;
+}
