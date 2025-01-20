@@ -117,9 +117,9 @@ export function createMenu(): MenuGroup[] {
       hidden: () => auth.claims()?.role.name !== 'Supervisor',
       items: [
         {
-          active: () => router.ctx.path.startsWith('/spv/review'),
-          label: 'Review',
-          url: router.link('/review'),
+          active: () => router.ctx.path.startsWith('/spv/approval'),
+          label: t('Approval'),
+          url: router.link('/spv/approval'),
         },
       ],
     },

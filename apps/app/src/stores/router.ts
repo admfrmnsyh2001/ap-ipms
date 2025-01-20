@@ -175,6 +175,16 @@ router.route(
 );
 
 router.route(
+  '/spv/approval',
+  lazy(() => import('../features/admin/ApprovalList.js')),
+);
+
+router.route(
+  '/spv/approval/:key/show',
+  lazy(() => import('../features/admin/ApprovalShow.js')),
+);
+
+router.route(
   '/op',
   lazy(() => import('../features/op/Home.js')),
 );
