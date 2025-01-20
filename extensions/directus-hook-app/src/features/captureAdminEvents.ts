@@ -4,7 +4,7 @@ import type { AdminEvent } from './AdminEvent.js';
 
 const ADMIN_COLLECTIONS = ['local', 'checkpoint', 'organization', 'vehicle', 'driver', 'temp'];
 
-export const captureAdminEvent = defineHook((hooks, ctx) => {
+export const captureAdminEvents = defineHook((hooks, ctx) => {
   const logger = ctx.logger;
 
   async function createAdminEvent(evt: AdminEvent) {

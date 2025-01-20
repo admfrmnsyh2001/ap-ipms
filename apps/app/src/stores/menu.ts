@@ -121,6 +121,11 @@ export function createMenu(): MenuGroup[] {
           label: t('Approval'),
           url: router.link('/spv/approval'),
         },
+        {
+          active: () => router.ctx.path.startsWith('/spv/bypass'),
+          label: t('Bypass'),
+          url: router.link('/spv/bypass'),
+        },
       ],
     },
   );

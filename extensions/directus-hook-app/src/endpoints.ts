@@ -7,7 +7,6 @@ import type { AdminEvent } from './features/AdminEvent.js';
 export default defineEndpoint({
   id: 'ipms',
   handler: (router, ctx) => {
-    const logger = ctx.logger;
     const centralUrl = ctx.env.APP_CENTRAL_URL;
     const centralToken = ctx.env.APP_CENTRAL_TOKEN;
     const localId = ctx.env.APP_LOCAL;
