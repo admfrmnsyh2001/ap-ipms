@@ -31,7 +31,12 @@ export class CardField extends Field {
     evt.preventDefault();
 
     const result = await InputModal.show(t('Read Card/Sticker'));
+    if (result === undefined) {
+      return;
+    }
+
     if (!result) {
+      this.updateValue('');
       return;
     }
 

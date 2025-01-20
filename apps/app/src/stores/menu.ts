@@ -82,6 +82,12 @@ export function createMenu(): MenuGroup[] {
           label: t('Driver'),
           icon: 'person-standing',
         },
+        {
+          active: () => router.ctx.path.startsWith('/temp'),
+          url: router.link('/temp'),
+          label: t('Temp'),
+          icon: 'file-earmark-medical-fill',
+        },
       ],
     },
 

@@ -160,6 +160,21 @@ router.route(
 );
 
 router.route(
+  '/temp',
+  lazy(() => import('../features/admin/TempList.js')),
+);
+
+router.route(
+  '/temp/-/add',
+  lazy(() => import('../features/admin/TempAdd.js')),
+);
+
+router.route(
+  '/temp/:key/edit',
+  lazy(() => import('../features/admin/TempAdd.js')),
+);
+
+router.route(
   '/op',
   lazy(() => import('../features/op/Home.js')),
 );

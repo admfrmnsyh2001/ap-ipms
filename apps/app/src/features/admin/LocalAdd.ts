@@ -27,6 +27,7 @@ export class LocalAdd extends CrudForm {
           <f-text-field
             name="name"
             label=${t('Name')}
+            required
           ></f-text-field>
         </div>
       </div>

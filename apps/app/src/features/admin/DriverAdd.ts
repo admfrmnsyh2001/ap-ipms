@@ -72,6 +72,7 @@ export class DriverAdd extends CrudForm {
             type="date"
             name="valid_from"
             label=${t('Valid From')}
+            required
           ></f-text-field>
         </div>
 
@@ -80,6 +81,7 @@ export class DriverAdd extends CrudForm {
             type="date"
             name="valid_to"
             label=${t('Valid To')}
+            required
           ></f-text-field>
         </div>
       </div>

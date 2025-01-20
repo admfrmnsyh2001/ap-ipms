@@ -31,23 +31,6 @@ export class LocalAdd extends CrudForm {
       <div class="row mb-3">
         <div class="col">
           <f-text-field
-            name="username"
-            label=${t('Username')}
-            required
-          ></f-text-field>
-        </div>
-
-        <div class="col">
-          <a-card-field
-            name="card_id"
-            label=${t('Card ID')}
-          ></a-card-field>
-        </div>
-      </div>
-
-      <div class="row mb-3">
-        <div class="col">
-          <f-text-field
             name="first_name"
             label=${t('First Name')}
             required
@@ -60,6 +43,25 @@ export class LocalAdd extends CrudForm {
             label=${t('Last Name')}
             required
           ></f-text-field>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <f-text-field
+            name="username"
+            label=${t('Username')}
+            required
+          ></f-text-field>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <a-card-field
+            name="card_id"
+            label=${t('Card ID')}
+          ></a-card-field>
         </div>
       </div>
 

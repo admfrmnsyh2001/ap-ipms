@@ -1,5 +1,18 @@
 import type { Rule } from './Rule.js';
 
+export const numeric = <T>(message = 'invalid'): Rule<T> => {
+  return (value) => {
+    if (typeof value !== 'string') {
+      return message;
+    }
+
+    const matches = /^\d+$/.exec(value);
+    if (!matches) {
+      return message;
+    }
+  };
+};
+
 export const phone = <T>(message = 'invalid'): Rule<T> => {
   return (value) => {
     if (typeof value !== 'string') {

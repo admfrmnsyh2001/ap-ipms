@@ -2,7 +2,7 @@ import { lookupRepository } from '../lib/domain/lookupRepository.js';
 import { defineHook } from '@directus/extensions-sdk';
 import type { AdminEvent } from './AdminEvent.js';
 
-const ADMIN_COLLECTIONS = ['local', 'checkpoint', 'organization', 'vehicle', 'driver'];
+const ADMIN_COLLECTIONS = ['local', 'checkpoint', 'organization', 'vehicle', 'driver', 'temp'];
 
 export const captureAdminEvent = defineHook((hooks, ctx) => {
   const logger = ctx.logger;

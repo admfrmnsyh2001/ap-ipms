@@ -2,8 +2,8 @@
 
 ## Admin Web
 
-- on bypass, do insert new bypass report
 - crud temp
+- on bypass, do insert new bypass report
 - daily report
 - monthly report
 - first check do redirect to bypass https
