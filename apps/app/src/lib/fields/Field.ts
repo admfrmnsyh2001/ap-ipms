@@ -36,6 +36,9 @@ export class Field<T = unknown> extends LitElement {
   @property()
   info = '';
 
+  @property()
+  placeholder = '';
+
   @state()
   protected _value: T | null = null;
 

@@ -2,7 +2,6 @@
 
 ## Admin Web
 
-- crud temp
 - on bypass, do insert new bypass report
 - daily report
 - monthly report
@@ -34,3 +33,4 @@
 - op scan fr driver
 - op login with tap card and pin
 - sync cpevent
+- crud temp

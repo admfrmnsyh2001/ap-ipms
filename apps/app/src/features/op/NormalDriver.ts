@@ -347,7 +347,7 @@ export class NormalDriver extends OpPage {
 
     await directusClient.request(
       createItem('cpevent', {
-        activity_type: 'normal',
+        activity_type: 'expired',
         checkpoint: device.checkpointId,
         cp_type: device.checkpointData.type,
         by: auth.claims()?.id,

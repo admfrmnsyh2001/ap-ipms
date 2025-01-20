@@ -193,3 +193,8 @@ router.route(
   '/op/normal/driver',
   lazy(() => import('../features/op/NormalDriver.js')),
 );
+
+router.route(
+  '/op/temp',
+  lazy(() => import('../features/op/Temp.js')),
+);

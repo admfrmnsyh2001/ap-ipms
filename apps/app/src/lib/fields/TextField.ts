@@ -17,6 +17,7 @@ export class TextField extends Field<string> {
       <input type=${this.type}
         id=${this.fieldId}
         class="form-control ${this.error ? 'is-invalid' : ''}"
+        placeholder=${this.placeholder}
         .value=${this._value ?? ''}
         @input=${this.onMutate}
         @blur=${this.onMutate}
