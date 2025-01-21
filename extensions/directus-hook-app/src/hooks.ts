@@ -5,6 +5,8 @@ import { showAppEnvs } from './features/showAppEnvs.js';
 import { captureCpEvents } from './features/captureCpEvents.js';
 import { autoSync } from './features/autoSync.js';
 
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+
 export default defineHook(async (hooks, ctx) => {
   showAppEnvs(hooks, ctx);
   captureAdminEvents(hooks, ctx);

@@ -4,6 +4,8 @@ import { AdminEventSync } from './features/AdminEventSync.js';
 import { CpEventSync } from './features/CpEventSync.js';
 import { rb } from './stores/rb.js';
 
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+
 export default defineEndpoint({
   id: 'ipms',
   handler: (router, ctx) => {

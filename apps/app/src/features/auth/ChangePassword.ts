@@ -90,6 +90,8 @@ export class ChangePassword extends BasePage {
                 label=${t('Change Password')}
                 icon="key"
               ></c-button>
+
+              <button type="button" class="btn btn-secondary" @click=${() => history.back()}>${t('Back')}</button>
             </div>
           </form>
         </div>
