@@ -10,10 +10,11 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 export default defineHook(async (hooks, ctx) => {
   showAppEnvs(hooks, ctx);
   captureAdminEvents(hooks, ctx);
-  captureBiostarEvents(hooks, ctx);
   captureCpEvents(hooks, ctx);
 
-  if (ctx.env.APP_CENTRAL_TOKEN) {
+  // if has central must be local and has biostar
+  if (ctx.env.APP_CENTRAL_URL) {
+    captureBiostarEvents(hooks, ctx);
     autoSync(hooks, ctx);
   }
 });
