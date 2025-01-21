@@ -18,8 +18,17 @@ export class VehicleList extends CrudList {
     `;
   }
 
-  protected load(query: Query): Promise<QueryResult> {
+  protected async load(query: Query): Promise<QueryResult> {
     query.fields = ['*', 'type.name', 'organization.name'];
-    return super.load(query);
+
+    const result = await super.load(query);
+
+    const now = new Date();
+    result.items = result.items.map((item) => {
+      item.status = new Date(item.valid_to as string) < now ? 'expired' : 'valid';
+      return item;
+    });
+
+    return result;
   }
 }

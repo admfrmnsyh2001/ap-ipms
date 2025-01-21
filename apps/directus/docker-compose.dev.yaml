@@ -35,9 +35,12 @@ services:
       CORS_CREDENTIALS: 'true'
       CORS_MAX_AGE: '180000'
       EXTENSIONS_AUTO_RELOAD: true
-      APP_CENTRAL_URL: "http://localhost:8055"
+      # APP_CENTRAL_URL: "https://localhost:8443"
+      APP_CENTRAL_URL: "https://192.168.100.112:8443"
+      # APP_CENTRAL_URL: "https://192.168.18.15:8443"
       APP_CENTRAL_TOKEN: "EVr8AUmcTJrtc3Z0fcXFI2zGgQE53I5J"
-      APP_LOCAL: "APRON-TIMUR"
+      # APP_CENTRAL_TOKEN: "EVr8AUmcTJrtc3Z0fcXFI2zGgQE53I5J"
+      APP_LOCAL: "AT"
       APP_BIOSTAR_HOST: "172.26.100.100"
       APP_BIOSTAR_PASSWORD: "Password1"
       APP_BIOSTAR_USER_GROUP: "1054"

@@ -73,7 +73,14 @@ let container: HTMLElement;
 function getContainer(): HTMLElement {
   if (!container) {
     container = document.createElement('div');
-    container.classList.add('toast-container', 'position-fixed', 'bottom-0', 'start-0');
+    container.classList.add(
+      'toast-container',
+      'position-fixed',
+      'bottom-0',
+      // 'start-0',
+      'start-50',
+      'translate-middle-x',
+    );
     document.body.appendChild(container);
   }
 

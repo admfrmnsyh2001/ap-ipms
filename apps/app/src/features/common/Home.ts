@@ -1,4 +1,6 @@
+import { Toast } from '@lib/components/Toast.js';
 import { auth } from '@stores/auth.js';
+import { config } from '@stores/config.js';
 import { i18n } from '@stores/i18n.js';
 import { html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
@@ -21,9 +23,41 @@ export class Home extends LitElement {
         </h1>
 
         <p>
-          ${t('Welcome')} ${auth.claims?.sub}
+          ${t('Welcome')}
         </p>
+
+        <div class="mb-3">
+          <button class="btn btn-primary" @click=${this.onSyncAdminClick}>
+            ${t('Sync Admin')}
+          </button>
+
+          <button class="btn btn-primary" @click=${this.onSyncCpClick}>
+            ${t('Sync Checkpoint')}
+          </button>
+        </div>
       </div>
     `;
+  }
+
+  private async onSyncAdminClick(evt: Event) {
+    evt.preventDefault();
+
+    const toast = Toast.open(t('syncing...'), { duration: 0 });
+    try {
+      await fetch(`${config.directusUrl}/ipms/sync/adminevent`);
+    } finally {
+      toast.close();
+    }
+  }
+
+  private async onSyncCpClick(evt: Event) {
+    evt.preventDefault();
+
+    const toast = Toast.open(t('syncing...'), { duration: 0 });
+    try {
+      await fetch(`${config.directusUrl}/ipms/sync/cpevent`);
+    } finally {
+      toast.close();
+    }
   }
 }

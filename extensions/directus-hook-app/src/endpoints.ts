@@ -15,6 +15,16 @@ export default defineEndpoint({
     const localId = ctx.env.APP_LOCAL;
     const hasCentral = Boolean(centralUrl);
 
+    router.get('/check', (rCtx, res) => {
+      const redirect = rCtx.query.redirect as string;
+      if (!redirect) {
+        res.send({});
+        return;
+      }
+
+      res.redirect(redirect);
+    });
+
     // as central
 
     router.get('/central/cpevent', async (rCtx, res) => {

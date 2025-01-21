@@ -32,6 +32,9 @@ export class UserList extends CrudList {
   }
 
   protected async removeItem(item: Record<string, unknown>): Promise<void> {
+    if ((item.email as string).startsWith('admin@')) {
+      return;
+    }
     await directusClient.request(deleteUser(item.id as string));
   }
 

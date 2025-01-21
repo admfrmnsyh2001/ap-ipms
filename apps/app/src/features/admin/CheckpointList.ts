@@ -15,6 +15,8 @@ export class CheckpointList extends CrudList {
       <c-table-column name="name" label=${t('Name')}></c-table-column>
       <c-table-column name="local.name" label=${t('Local')}></c-table-column>
       <c-table-column name="type" label=${t('Type')}></c-table-column>
+      <c-table-column name="rb_ip" label=${t('RB Controller')}></c-table-column>
+      <c-table-column name="ac_device_id" label=${t('AC Device ID')}></c-table-column>
     `;
   }
 

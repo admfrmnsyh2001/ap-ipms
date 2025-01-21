@@ -5,6 +5,7 @@ import { OpPage } from './OpPage.js';
 import { auth } from '@stores/auth.js';
 import { config } from '@stores/config.js';
 import { device } from '@stores/device.js';
+import { Toast } from '@lib/components/Toast.js';
 
 @customElement('op-home')
 export class Home extends OpPage {
@@ -66,7 +67,15 @@ export class Home extends OpPage {
   }
 
   private async onCloseClick() {
-    await fetch(`${config.directusUrl}/ipms/close?checkpoint=${device.checkpointId}`);
+    const toast = Toast.open(t('closing gate...'), { duration: 0 });
+    try {
+      await fetch(`${config.directusUrl}/ipms/close?checkpoint=${device.checkpointId}`);
+      Toast.open(t('gate closed'));
+    } catch (err) {
+      Toast.error(err);
+    } finally {
+      toast.close();
+    }
   }
 
   private async onLogoutClick(evt: Event) {

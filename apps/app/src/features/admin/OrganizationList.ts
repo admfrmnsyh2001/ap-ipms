@@ -10,10 +10,10 @@ export class OrganizationList extends CrudList {
 
   protected renderTableColumns(): unknown {
     return html`
-      <c-table-column name="name" label=${t('Name')}></c-table-column>
-      <c-table-column name="contact_person" label=${t('CP')}></c-table-column>
+      <c-table-column name="name" label=${t('Name')} width="200"></c-table-column>
+      <c-table-column name="contact_person" label=${t('CP')} width="200"></c-table-column>
       <c-table-column name="phone" label=${t('Phone')}></c-table-column>
-      <c-table-column name="email" label=${t('Email')}></c-table-column>
+      <c-table-column name="email" label=${t('Email')} width="200"></c-table-column>
     `;
   }
 }
