@@ -12,5 +12,8 @@ export default defineHook(async (hooks, ctx) => {
   captureAdminEvents(hooks, ctx);
   captureBiostarEvents(hooks, ctx);
   captureCpEvents(hooks, ctx);
-  autoSync(hooks, ctx);
+
+  if (ctx.env.APP_CENTRAL_TOKEN) {
+    autoSync(hooks, ctx);
+  }
 });
