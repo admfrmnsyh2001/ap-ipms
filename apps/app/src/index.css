@@ -85,3 +85,18 @@ c-menu .list-group-item-danger {
   background: linear-gradient(-45deg, #04B0C0 0%, #8CC63F 80%, #006CB6 100%);
   color: white;
 }
+
+label {
+  color: #555;
+}
+
+.text-bg-warning {
+  color: white !important;
+}
+
+.btn-warning {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-disabled-color: #fff;
+}

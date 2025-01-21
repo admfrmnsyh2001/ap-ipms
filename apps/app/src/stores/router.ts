@@ -185,6 +185,16 @@ router.route(
 );
 
 router.route(
+  '/spv/bypass',
+  lazy(() => import('../features/admin/BypassList.js')),
+);
+
+router.route(
+  '/spv/bypass/:key/edit',
+  lazy(() => import('../features/admin/BypassEdit.js')),
+);
+
+router.route(
   '/op',
   lazy(() => import('../features/op/Home.js')),
 );
@@ -195,13 +205,13 @@ router.route(
 );
 
 router.route(
-  '/op/normal',
-  lazy(() => import('../features/op/NormalVehicle.js')),
+  '/op/check',
+  lazy(() => import('../features/op/CheckVehicle.js')),
 );
 
 router.route(
-  '/op/normal/driver',
-  lazy(() => import('../features/op/NormalDriver.js')),
+  '/op/check/driver',
+  lazy(() => import('../features/op/CheckDriver.js')),
 );
 
 router.route(

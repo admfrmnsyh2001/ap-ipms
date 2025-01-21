@@ -123,7 +123,7 @@ export function createMenu(): MenuGroup[] {
         },
         {
           active: () => router.ctx.path.startsWith('/spv/bypass'),
-          label: t('Bypass'),
+          label: t('Pending Bypass'),
           url: router.link('/spv/bypass'),
         },
       ],

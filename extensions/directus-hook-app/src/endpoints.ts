@@ -39,17 +39,16 @@ export default defineEndpoint({
       const local = rCtx.query.local as string;
       const repo = await lookupRepository(ctx, 'central_cpevent');
       for (const row of rCtx.body) {
-        await repo.createOne({
+        const cpevent = {
           local,
-          checkpoint: row.checkpoint,
+          ...row,
           index: row.id,
-          cp_type: row.cp_type,
-          activity_type: row.activity_type,
-          by: row.by,
-          approved_by: row.approved_by,
-          at: row.at,
-          payload: row.payload,
-        });
+        };
+
+        // biome-ignore lint/performance/noDelete: <explanation>
+        delete cpevent.id;
+
+        await repo.createOne(cpevent, { emitEvents: false });
       }
       res.send({});
     });

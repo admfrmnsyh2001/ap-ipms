@@ -14,7 +14,7 @@ export type QueryOptions = {
 
 export interface Repository<T> {
   createOne(item: Partial<T>, opts?: MutationOptions): Promise<void>;
-  readOne(key: string): Promise<T>;
+  readOne(key: string, query?: Query): Promise<T>;
   readByQuery(query: Query, opts?: QueryOptions): Promise<T[]>;
   updateOne(id: string, item: Partial<T>, opts?: MutationOptions): Promise<void>;
   updateMany(ids: string[], data: Partial<T>): Promise<string[]>;

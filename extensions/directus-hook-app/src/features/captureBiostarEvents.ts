@@ -2,9 +2,9 @@ import { defineHook } from '@directus/extensions-sdk';
 import { lookupBiostarClient } from '../stores/biostarClient.js';
 import { lookupRepository } from '../lib/domain/lookupRepository.js';
 
-export const IDENTIFY_SUCCESS_FINGERPRINT = '4865';
-export const IDENTIFY_SUCCESS_FACE = '4867';
-export const VERIFY_SUCCESS_CARD = '4102';
+// const IDENTIFY_SUCCESS_FINGERPRINT = '4865';
+const IDENTIFY_SUCCESS_FACE = '4867';
+const VERIFY_SUCCESS_CARD = '4102';
 
 export const captureBiostarEvents = defineHook(async (_, ctx) => {
   const biostarClient = await lookupBiostarClient(ctx);

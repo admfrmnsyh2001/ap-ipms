@@ -18,7 +18,7 @@ import { device } from '@stores/device.js';
 type Item = Record<string, unknown>;
 
 @customElement('op-temp')
-export class NormalVehicle extends OpPage {
+export class Temp extends OpPage {
   protected pageTitle = t('Temp');
 
   @state()
@@ -30,6 +30,9 @@ export class NormalVehicle extends OpPage {
   @state()
   private item?: Item;
 
+  @state()
+  private value: Item = {};
+
   async connectedCallback() {
     super.connectedCallback();
 
@@ -38,12 +41,6 @@ export class NormalVehicle extends OpPage {
 
   protected renderContent() {
     return html`
-      <style>
-        .data-row label {
-          color: grey;
-        }
-      </style>
-
       <div class="container">
         <h1>
           ${t('Temporary')}
@@ -75,7 +72,7 @@ export class NormalVehicle extends OpPage {
         ${t('Clearance Status')}: ${this.renderClearanceStatus()}
       </h5>
 
-      <div class="mb-3 data-row">
+      <div class="mb-3 ">
         <div class="mb-3 row">
           <div class="col">
             <op-admin-img .key=${this.item.document}></op-admin-img>
@@ -105,7 +102,7 @@ export class NormalVehicle extends OpPage {
         </div>
 
         <form @submit=${this.onNeedApprovalFormSubmit}>
-          <f-record-field>
+          <f-record-field .value=${this.value}>
             <table class="table">
               <thead>
                 <tr>
@@ -164,7 +161,7 @@ export class NormalVehicle extends OpPage {
             </div>
           </f-record-field>
 
-          <div class="mb-3 row">
+          <div class="mb-3 row" ?hidden=${this.status === 'rejected'}>
             <div class="col">
               <button type="submit" class="btn btn-warning btn-lg w-100"> ${t('Need Approval')} </button>
             </div>
@@ -206,7 +203,7 @@ export class NormalVehicle extends OpPage {
       type: 'Temp',
       checkpoint: device.checkpointId,
       payload: {
-        temp: this.item.id,
+        temp: this.item,
         check: model,
       },
       created_by: user,
@@ -222,15 +219,21 @@ export class NormalVehicle extends OpPage {
 
     await directusClient.request(
       createItem('cpevent', {
-        activity_type: 'temp',
+        name: 'TemporaryChecked',
         checkpoint: device.checkpointId,
-        cp_type: device.checkpointData.type,
+        type: device.checkpointData.type,
         by: auth.claims()?.id,
+        bus: model.bus,
+        truck: model.truck,
+        car: model.car,
+        motorcycle: model.motorcycle,
+        other: model.other,
         approved_by: result.by,
         at: new Date(),
         payload: {
           temp: this.item.id,
-          check: model,
+          evidence_1: model.evidence_1,
+          evidence_2: model.evidence_2,
         },
       }),
     );
@@ -284,6 +287,7 @@ export class NormalVehicle extends OpPage {
     evt.preventDefault();
     evt.stopImmediatePropagation();
     this.item = item;
+    this.value = { ...item };
   }
 
   private async onSearch(evt: Event) {

@@ -4,7 +4,11 @@
 #include "constants.h"
 
 // IPAddress ethLocalIP(192, 168, 18, 18);
-IPAddress ethLocalIP(192, 168, 18, 19);
+// IPAddress ethLocalIP(192, 168, 18, 19);
+// IPAddress ethLocalIP(192, 168, 8, 33);
+// IPAddress ethLocalIP(192, 168, 8, 34);
+
+IPAddress ethLocalIP(192, 168, 8, 34);
 IPAddress ethSubnet(255, 255, 255, 0);
 
 void ethConnect() {

@@ -8,11 +8,9 @@
 
 ## Spv Web
 
-- spv bypass report list
-- spv bypass report process 
-
 ## Op Dev
 
+- input pin pake yg lebih bagus
 
 ## Later 
 
