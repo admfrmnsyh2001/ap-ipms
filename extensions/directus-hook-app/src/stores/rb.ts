@@ -4,14 +4,17 @@ const CONTROLLER_PORT = 12345;
 
 class RoadBlockerService {
   async open(ip: string) {
+    console.info('rb open');
     await this.fire(ip, 'O');
   }
 
   async close(ip: string) {
+    console.info('rb close');
     await this.fire(ip, 'C');
   }
 
   async hold(ip: string) {
+    console.info('rb hold');
     await this.fire(ip, 'H');
   }
 
@@ -21,10 +24,6 @@ class RoadBlockerService {
 
       client.connect(CONTROLLER_PORT, ip, () => {
         client.write(`|||${payload}\n`);
-      });
-
-      client.on('data', () => {
-        client.destroy();
       });
 
       client.on('error', (err) => {

@@ -2,6 +2,7 @@ import { defineEndpoint } from '@directus/extensions-sdk';
 import { lookupRepository } from './lib/domain/lookupRepository.js';
 import { AdminEventSync } from './features/AdminEventSync.js';
 import { CpEventSync } from './features/CpEventSync.js';
+import { rb } from './stores/rb.js';
 
 export default defineEndpoint({
   id: 'ipms',
@@ -58,6 +59,29 @@ export default defineEndpoint({
     }
 
     // as local
+
+    router.get('/close', async (rCtx, res) => {
+      const checkpoint = rCtx.query.checkpoint as string;
+      if (!checkpoint) {
+        res.status(404).send({ message: 'not found' });
+        return;
+      }
+
+      const repo = await lookupRepository(ctx, 'checkpoint');
+      const row = await repo.readOne(checkpoint);
+      if (!row) {
+        res.status(404).send({ message: 'not found' });
+        return;
+      }
+
+      try {
+        await rb.close(row.rb_ip);
+        res.send({});
+      } catch (err) {
+        const message = err instanceof Error ? err.message : `${err}`;
+        res.status(500).send({ message });
+      }
+    });
 
     const adminEventSync = new AdminEventSync(ctx, centralUrl, centralToken);
 

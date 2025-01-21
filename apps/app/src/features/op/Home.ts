@@ -3,6 +3,8 @@ import { customElement } from 'lit/decorators.js';
 import { t } from '@stores/i18n.js';
 import { OpPage } from './OpPage.js';
 import { auth } from '@stores/auth.js';
+import { config } from '@stores/config.js';
+import { device } from '@stores/device.js';
 
 @customElement('op-home')
 export class Home extends OpPage {
@@ -35,6 +37,17 @@ export class Home extends OpPage {
           </a>
         </div>
         
+        <div class="mb-3">
+          <button class="btn btn-warning btn-lg w-100" style="background: #FFC107" @click=${this.onCloseClick}>
+            <svg width="135" height="135" viewBox="0 0 135 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M112.5 50.625H46.2375C44.7599 48.9811 42.9707 47.6468 40.9737 46.6993C38.9767 45.7519 36.8116 45.2102 34.6037 45.1055C32.3958 45.0009 30.1891 45.3354 28.1114 46.0897C26.0338 46.8441 24.1265 48.0032 22.5 49.5C18.9 52.65 16.875 57.15 16.875 61.875V112.5C15.3832 112.5 13.9524 113.093 12.8975 114.147C11.8426 115.202 11.25 116.633 11.25 118.125V123.75H56.25V118.125C56.25 116.633 55.6574 115.202 54.6025 114.147C53.5476 113.093 52.1168 112.5 50.625 112.5V73.125H112.5C115.484 73.125 118.345 71.9397 120.455 69.8299C122.565 67.7201 123.75 64.8587 123.75 61.875C123.75 58.8913 122.565 56.0298 120.455 53.92C118.345 51.8102 115.484 50.625 112.5 50.625ZM42.1875 112.5H25.3125V76.5C30.5438 79.5375 36.9562 79.5375 42.1875 76.5V112.5ZM33.75 70.3125C31.5122 70.3125 29.3661 69.4235 27.7838 67.8412C26.2014 66.2589 25.3125 64.1127 25.3125 61.875C25.3125 59.6372 26.2014 57.4911 27.7838 55.9088C29.3661 54.3264 31.5122 53.4375 33.75 53.4375C35.9878 53.4375 38.1339 54.3264 39.7162 55.9088C41.2986 57.4911 42.1875 59.6372 42.1875 61.875C42.1875 64.1127 41.2986 66.2589 39.7162 67.8412C38.1339 69.4235 35.9878 70.3125 33.75 70.3125ZM59.0625 67.5L50.625 56.25H59.0625L67.5 67.5H59.0625ZM81.5625 67.5L73.125 56.25H81.5625L90 67.5H81.5625ZM104.062 67.5L95.625 56.25H104.062L112.5 67.5H104.062Z" fill="white"/>
+            </svg>
+            <div class="my-3">
+              ${t('Close Gate')}
+            </div>
+          </button>
+        </div>
+        
         <div class="mb-3 row">
           <!-- <div class="col">
             <a href="/chgpwd?username=${auth.claims()?.username}&redirect=/op" 
@@ -50,6 +63,10 @@ export class Home extends OpPage {
         </div>
       </div>
     `;
+  }
+
+  private async onCloseClick() {
+    await fetch(`${config.directusUrl}/ipms/close?checkpoint=${device.checkpointId}`);
   }
 
   private async onLogoutClick(evt: Event) {

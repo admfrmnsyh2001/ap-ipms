@@ -2,7 +2,7 @@ import { defineHook } from '@directus/extensions-sdk';
 import { lookupRepository } from '../lib/domain/lookupRepository.js';
 import { rb } from '../stores/rb.js';
 
-export const captureBypassEvents = defineHook((hooks, ctx) => {
+export const captureCpEvents = defineHook((hooks, ctx) => {
   hooks.action('biostar_event.items.create', async (meta) => {
     if (meta.payload.type !== 'BypassDetected') {
       return;
@@ -23,6 +23,25 @@ export const captureBypassEvents = defineHook((hooks, ctx) => {
     }
 
     await rb.hold(checkpoint.rb_ip);
+  });
+
+  hooks.action('cpevent.items.create', async (meta) => {
+    if (meta.payload.name === 'BypassChecked') {
+      return;
+    }
+
+    const checkpointRepo = await lookupRepository(ctx, 'checkpoint');
+    const checkpoint = await checkpointRepo.readOne(meta.payload.checkpoint);
+    if (!checkpoint) {
+      throw new Error('invalid checkpoint');
+    }
+
+    if (meta.payload.name === 'TemporaryChecked') {
+      await rb.hold(checkpoint.rb_ip);
+      return;
+    }
+
+    await rb.open(checkpoint.rb_ip);
   });
 
   hooks.action('bypass.items.update', async (meta) => {
