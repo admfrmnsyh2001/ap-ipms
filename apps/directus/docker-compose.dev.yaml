@@ -61,7 +61,7 @@ services:
       - "--certificatesresolvers.myresolver.acme.email=postmaster@example.com"
       - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
-      - "9443:9443"
+      # - "9443:9443"
       - "8443:8443"
       - "8080:8080"
     volumes:

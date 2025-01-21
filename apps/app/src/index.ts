@@ -1,8 +1,8 @@
 import { addStyle } from '@lib/style/index.js';
-import { config } from '@stores/config.js';
-import { i18n } from '@stores/i18n.js';
+import { config, updateConfig } from '@stores/config.js';
 
 (async () => {
+  await updateConfig();
   await bypassHttpsConfirm();
 
   const styles = (
@@ -14,6 +14,7 @@ import { i18n } from '@stores/i18n.js';
   ).map((imported) => imported.default);
   addStyle(...styles);
 
+  const { i18n } = await import('@stores/i18n.js');
   await i18n.load();
   const { router } = await import('@stores/router.js');
   await router.load();
