@@ -4,13 +4,12 @@
 
 - daily report
 - monthly report
-- on driver data change or photo change, recreate user
 
 ## Spv Web
 
 ## Op Dev
 
-- input pin pake yg lebih bagus
+- input pin saat login pake yg lebih bagus
 
 ## Later 
 

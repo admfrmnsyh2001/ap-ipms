@@ -2,6 +2,7 @@ import type { EndpointExtensionContext } from '@directus/extensions';
 import { DomainError } from '../lib/domain/DomainError.js';
 import { lookupRepository } from '../lib/domain/lookupRepository.js';
 import type { AdminEvent } from './AdminEvent.js';
+import { BiostarUserManager } from './BiostarUserManager.js';
 
 export class AdminEventSync {
   private running = false;
@@ -110,30 +111,75 @@ export class AdminEventSync {
 
   async processItemCreated(evt: AdminEvent) {
     const repo = await lookupRepository(this.ctx, evt.collection);
+    let exist = false;
     try {
-      const exist = await repo.readOne(evt.key);
-      if (exist) {
-        return;
-      }
+      exist = await repo.readOne(evt.key);
     } catch {}
 
-    await repo.createOne(
-      {
-        id: evt.key,
-        ...evt.payload,
-      },
-      { emitEvents: false },
-    );
+    const row = {
+      id: evt.key,
+      ...evt.payload,
+    };
+
+    if (!exist) {
+      await repo.createOne(row, { emitEvents: false });
+    }
+
+    if (evt.collection === 'driver') {
+      const manager = new BiostarUserManager(this.ctx);
+
+      const userId = (row.id + 1000).toString();
+      await manager.ensure({
+        userId,
+        name: row.name,
+        valid_from: row.valid_from,
+        valid_to: row.valid_to,
+      });
+
+      if (evt.payload.photo) {
+        await manager.changeFaceTemplate({
+          userId,
+          photo: row.photo,
+        });
+      }
+    }
   }
 
   async processItemUpdated(evt: AdminEvent) {
     const repo = await lookupRepository(this.ctx, evt.collection);
     await repo.updateOne(evt.key, evt.payload, { emitEvents: false });
+
+    if (evt.collection === 'driver') {
+      const row = await repo.readOne(evt.key);
+      const manager = new BiostarUserManager(this.ctx);
+
+      const userId = (row.id + 1000).toString();
+      await manager.ensure({
+        userId,
+        name: row.name,
+        valid_from: row.valid_from,
+        valid_to: row.valid_to,
+      });
+
+      if (evt.payload.photo) {
+        await manager.changeFaceTemplate({
+          userId,
+          photo: row.photo,
+        });
+      }
+    }
   }
 
   async processItemDeleted(evt: AdminEvent) {
     const repo = await lookupRepository(this.ctx, evt.collection);
     await repo.deleteOne(evt.key, { emitEvents: false });
+
+    if (evt.collection === 'driver') {
+      const manager = new BiostarUserManager(this.ctx);
+
+      const userId = (evt.key + 1000).toString();
+      await manager.remove(userId);
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 name: ipms
 services:
   directus:
+    restart: always
     image: directus/directus:11.4.0
     ports:
       - 8055:8055
@@ -28,7 +29,6 @@ services:
       EMAIL_SMTP_PORT: 1025
       CORS_ENABLED: 'true'
       CORS_ORIGIN: '*'
-      # CORS_ORIGIN: 'http://localhost:5173'
       CORS_METHODS: 'GET,POST,PATCH,DELETE,OPTIONS'
       CORS_ALLOWED_HEADERS: 'Content-Type,Authorization'
       CORS_EXPOSED_HEADERS: 'Content-Range'
@@ -40,6 +40,7 @@ services:
       APP_LOCAL: "APRON-TIMUR"
       APP_BIOSTAR_HOST: "172.26.100.100"
       APP_BIOSTAR_PASSWORD: "Password1"
+      APP_BIOSTAR_USER_GROUP: "1054"
 
   traefik:
     restart: always
