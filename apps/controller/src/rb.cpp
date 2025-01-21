@@ -4,6 +4,9 @@
 void rbInit() {
   pinMode(RB_OPEN, OUTPUT);
   pinMode(RB_CLOSE, OUTPUT);
+
+  digitalWrite(RB_OPEN, PIN_OFF);
+  digitalWrite(RB_CLOSE, PIN_OFF);
 }
 
 void rbOpen() {

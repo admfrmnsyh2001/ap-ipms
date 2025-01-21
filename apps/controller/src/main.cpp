@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "eth.h"
+// #include "wifi.h"
 #include "server.h"
 #include "rb.h"
 
@@ -9,6 +10,7 @@ void setup() {
   rbInit();
   
   ethConnect();
+  // wifiConnect();
 
   serverBegin();
 }

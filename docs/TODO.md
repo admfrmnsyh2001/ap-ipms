@@ -5,7 +5,6 @@
 - daily report
 - monthly report
 - on driver data change or photo change, recreate user
-- auto sync
 
 ## Spv Web
 
