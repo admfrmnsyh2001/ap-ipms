@@ -10,6 +10,7 @@ export const config = {
   authDomain: AUTH_DOMAIN,
   directusUrl: DIRECTUS_URL,
   centralUrl: CENTRAL_URL,
+  centralFeUrl: CENTRAL_URL,
   directusStaticToken: DIRECTUS_STATIC_TOKEN,
   // apiBaseUrl: API_BASE_URL,
   // uploadUrl: `${API_BASE_URL}/storage/upload`,

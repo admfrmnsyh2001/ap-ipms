@@ -143,7 +143,7 @@ export class ChangePassword extends BasePage {
 
       Toast.open(t('Welcome'));
       const redirectTo = this.router.ctx.query.redirect ?? '/';
-      this.router.push(redirectTo);
+      location.href = redirectTo;
     } catch (err) {
       console.error('submit err:', err);
       Toast.open(t('Unauthorized'), { variant: 'danger' });
