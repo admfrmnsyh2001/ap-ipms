@@ -52,7 +52,7 @@ export class AdminEventSync {
   }
 
   async processEvent(evt: AdminEvent) {
-    this.ctx.logger.log(`process adminevent: ${JSON.stringify(evt)}`);
+    console.info(`process adminevent: ${JSON.stringify(evt)}`);
     // console.info('evt', evt);
     switch (evt.name) {
       case 'UserCreated':
