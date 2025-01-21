@@ -55,13 +55,13 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entryPoints.webdirectus.address=:8443"
-      - "--entryPoints.websecure.address=:443"
+      - "--entryPoints.websecure.address=:9443"
       - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
       #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
       - "--certificatesresolvers.myresolver.acme.email=postmaster@example.com"
       - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
-      - "443:443"
+      - "9443:9443"
       - "8443:8443"
       - "8080:8080"
     volumes:

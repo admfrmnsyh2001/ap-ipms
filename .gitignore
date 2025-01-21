@@ -12,3 +12,5 @@ dev-dist
 # secret
 .env
 *.bak
+
+images/*.tar
