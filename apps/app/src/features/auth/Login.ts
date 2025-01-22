@@ -7,6 +7,7 @@ import { RecordField } from '@lib/fields/RecordField.js';
 import { Toast } from '@lib/components/Toast.js';
 import { auth } from '@stores/auth.js';
 import { BasePage } from '@lib/fw/BasePage.js';
+import logo from '@stores/img/ipms.png';
 
 const t = i18n.createTranslator('auth');
 
@@ -27,6 +28,10 @@ export class Login extends BasePage {
     return html`
       <div class="v-full d-flex align-items-center justify-content-center">
         <div class="p-3" style="width: 100%; max-width: 400px">
+          <div class="mb-5 text-center">
+            <img src=${logo} alt="IPMS" width="230">
+          </div>
+
           <form @submit=${this.onSubmit}>
             <f-record-field>
               <div class="mb-3">

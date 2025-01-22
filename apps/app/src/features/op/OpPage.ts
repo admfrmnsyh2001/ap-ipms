@@ -3,6 +3,7 @@ import { BasePage } from '@lib/fw/BasePage.js';
 import logo from '@stores/img/logo-bw.png';
 import { auth } from '@stores/auth.js';
 import { t } from '@stores/i18n.js';
+import { device } from '@stores/device.js';
 
 export abstract class OpPage extends BasePage {
   protected pageLayout = 'full';
@@ -44,13 +45,15 @@ export abstract class OpPage extends BasePage {
     return html`
       <div class="text-end">
         <div>
-          ${t('Welcome')} 
+          ${t('Welcome at {}', device.checkpointData.name)}
         </div>
         <div>
           <strong>
             ${claims.first_name}
             ${claims.last_name}
           </strong>
+        </div>
+        <div>
         </div>
       </div>
     `;
