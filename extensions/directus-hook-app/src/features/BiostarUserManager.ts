@@ -6,6 +6,8 @@ import { checkFaceSpec } from '../lib/biostar2/user/checkFaceSpec.js';
 import { registerFaceTemplate } from '../lib/biostar2/user/registerFaceTemplate.js';
 import { deleteUser } from '../lib/biostar2/user/deleteUser.js';
 
+const DIRECTUS_BASE_URL = 'http://localhost:8055';
+
 interface User {
   userId: string;
   name: string;
@@ -19,11 +21,12 @@ interface ChangeFaceTemplateCommand {
 }
 
 export class BiostarUserManager {
-  private centralUrl: string;
+  private assetBaseUrl: string;
   private userGroup: string;
 
   constructor(private ctx: EndpointExtensionContext) {
-    this.centralUrl = ctx.env.APP_CENTRAL_URL;
+    this.assetBaseUrl = DIRECTUS_BASE_URL;
+    // this.assetBaseUrl = ctx.env.APP_CENTRAL_URL;
     this.userGroup = ctx.env.APP_BIOSTAR_USER_GROUP || '1054';
   }
 
@@ -72,7 +75,7 @@ export class BiostarUserManager {
   }
 
   private async downloadPhotoAsBase64(photo: string) {
-    const resp = await fetch(`${this.centralUrl}/assets/${photo}`);
+    const resp = await fetch(`${this.assetBaseUrl}/assets/${photo}`);
     if (!resp.ok) {
       throw new Error('invalid photo');
     }

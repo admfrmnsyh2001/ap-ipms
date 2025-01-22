@@ -1,4 +1,4 @@
-import { BiostarRequest } from '../BiostarRequest.js';
+import type { BiostarRequest } from '../BiostarRequest.js';
 
 export function registerFaceTemplate(userId: string, base64Pic: string): BiostarRequest {
   const body = {
@@ -17,7 +17,7 @@ export function registerFaceTemplate(userId: string, base64Pic: string): Biostar
 
   return {
     method: 'PUT',
-    url: '/users/' + userId,
+    url: `/users/${userId}`,
     body,
   };
 }

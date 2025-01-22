@@ -1,4 +1,4 @@
-import { BiostarRequest } from '../BiostarRequest.js';
+import type { BiostarRequest } from '../BiostarRequest.js';
 
 export function registerCard(userId: string, cardId: string): BiostarRequest {
   const body = {
@@ -13,7 +13,7 @@ export function registerCard(userId: string, cardId: string): BiostarRequest {
 
   return {
     method: 'PUT',
-    url: '/users/' + userId,
+    url: `/users/${userId}`,
     body,
   };
 }

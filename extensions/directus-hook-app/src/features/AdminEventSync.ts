@@ -53,7 +53,7 @@ export class AdminEventSync {
 
   async processEvent(evt: AdminEvent) {
     console.info(`process adminevent: ${JSON.stringify(evt)}`);
-    // console.info('evt', evt);
+
     switch (evt.name) {
       case 'UserCreated':
         await this.processUserCreated(evt);
@@ -112,37 +112,29 @@ export class AdminEventSync {
 
   async processItemCreated(evt: AdminEvent) {
     const repo = await lookupRepository(this.ctx, evt.collection);
-    let exist = false;
-    try {
-      exist = await repo.readOne(evt.key);
-    } catch {}
 
-    const row = {
-      id: evt.key,
-      ...evt.payload,
-    };
+    async function exists(key: string) {
+      try {
+        await repo.readOne(key);
+        return true;
+      } catch {
+        return false;
+      }
+    }
 
-    if (!exist) {
+    const ex = await exists(evt.key);
+    if (!ex) {
+      const row = {
+        id: evt.key,
+        ...evt.payload,
+      };
       await repo.createOne(row, { emitEvents: false });
     }
 
+    await this.processItemFiles(evt);
+
     if (evt.collection === 'driver') {
-      const manager = new BiostarUserManager(this.ctx);
-
-      const userId = (Number(row.id) + 1000).toString();
-      await manager.ensure({
-        userId,
-        name: row.name,
-        valid_from: row.valid_from,
-        valid_to: row.valid_to,
-      });
-
-      if (evt.payload.photo) {
-        await manager.changeFaceTemplate({
-          userId,
-          photo: row.photo,
-        });
-      }
+      await this.processDriverEnsureBiostarUser(evt);
     }
   }
 
@@ -150,24 +142,10 @@ export class AdminEventSync {
     const repo = await lookupRepository(this.ctx, evt.collection);
     await repo.updateOne(evt.key, evt.payload, { emitEvents: false });
 
+    await this.processItemFiles(evt);
+
     if (evt.collection === 'driver') {
-      const row = await repo.readOne(evt.key);
-      const manager = new BiostarUserManager(this.ctx);
-
-      const userId = (Number(row.id) + 1000).toString();
-      await manager.ensure({
-        userId,
-        name: row.name,
-        valid_from: row.valid_from,
-        valid_to: row.valid_to,
-      });
-
-      if (evt.payload.photo) {
-        await manager.changeFaceTemplate({
-          userId,
-          photo: row.photo,
-        });
-      }
+      await this.processDriverEnsureBiostarUser(evt);
     }
   }
 
@@ -176,10 +154,96 @@ export class AdminEventSync {
     await repo.deleteOne(evt.key, { emitEvents: false });
 
     if (evt.collection === 'driver') {
-      const manager = new BiostarUserManager(this.ctx);
+      await this.processDriverRemoveBiostarUser(evt);
+    }
+  }
 
-      const userId = (Number(evt.key) + 1000).toString();
-      await manager.remove(userId);
+  private async processDriverEnsureBiostarUser(evt: AdminEvent) {
+    const userId = generateBiostarUserId(evt.key);
+    const repo = await lookupRepository(this.ctx, 'driver');
+
+    if (evt.name === 'ItemCreated') {
+      await repo.updateOne(evt.key, { biostar_user: userId }, { emitEvents: false });
+    }
+
+    const driver = await repo.readOne(evt.key);
+
+    const manager = new BiostarUserManager(this.ctx);
+    await manager.ensure({
+      userId,
+      name: driver.name,
+      valid_from: driver.valid_from,
+      valid_to: driver.valid_to,
+    });
+
+    if (evt.payload.photo) {
+      await manager.changeFaceTemplate({
+        userId,
+        photo: driver.photo,
+      });
+    }
+  }
+
+  private async processDriverRemoveBiostarUser(evt: AdminEvent) {
+    const userId = generateBiostarUserId(evt.key);
+    const manager = new BiostarUserManager(this.ctx);
+    await manager.remove(userId);
+  }
+
+  private async processItemFiles(evt: AdminEvent) {
+    const schema = await this.ctx.getSchema();
+    const fileRepo = new this.ctx.services.FilesService({ schema, knex: this.ctx.database });
+
+    const fileExists = async (fileId: string) => {
+      try {
+        await fileRepo.readOne(fileId);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const findFilename = (disposition?: string | null) => {
+      if (!disposition) {
+        return '';
+      }
+
+      const start = disposition.indexOf('filename="') + 10;
+      const end = disposition.indexOf('"', start);
+      const filename = disposition.substring(start, end);
+      return filename;
+    };
+
+    const processFile = async (fileId: string) => {
+      const fileUrl = `${this.centralUrl}/assets/${fileId}`;
+      const resp = await fetch(fileUrl);
+      if (!resp.ok) {
+        console.error('process item file: central file url not ok');
+        return;
+      }
+
+      if (await fileExists(fileId)) {
+        console.error('process item file: already exists');
+        return;
+      }
+
+      const type = resp.headers.get('Content-Type')?.split(';')?.[0] ?? 'application/octet-stream';
+      const filename = findFilename(resp.headers.get('Content-Disposition'));
+
+      await fileRepo.uploadOne(resp.body, {
+        id: fileId,
+        storage: 'local',
+        type,
+        filename_download: filename,
+      });
+    };
+
+    if (evt.payload.photo) {
+      await processFile(evt.payload.photo);
+    }
+
+    if (evt.payload.document) {
+      await processFile(evt.payload.document);
     }
   }
 }
@@ -187,4 +251,9 @@ export class AdminEventSync {
 async function lookupUserRepository(ctx: EndpointExtensionContext) {
   const schema = await ctx.getSchema();
   return new ctx.services.UsersService({ schema, knex: ctx.database });
+}
+
+function generateBiostarUserId(key: string): string {
+  const userId = (Number(key) + 1000).toString();
+  return userId;
 }

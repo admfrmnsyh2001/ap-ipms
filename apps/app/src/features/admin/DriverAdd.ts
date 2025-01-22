@@ -99,28 +99,28 @@ export class DriverAdd extends CrudForm {
     `;
   }
 
-  protected async submit(value: Record<string, unknown>): Promise<Record<string, string>> {
-    function detectBiostarUser(id: number) {
-      return (Number(id) + 1000).toString();
-    }
+  // protected async submit(value: Record<string, unknown>): Promise<Record<string, string>> {
+  //   function detectBiostarUser(id: number) {
+  //     return (Number(id) + 1000).toString();
+  //   }
 
-    if (this.kind === 'edit') {
-      if (!value.biostar_user) {
-        value.biostar_user = detectBiostarUser(value.id as number);
-      }
-      return super.submit(value);
-    }
+  //   if (this.kind === 'edit') {
+  //     if (!value.biostar_user) {
+  //       value.biostar_user = detectBiostarUser(value.id as number);
+  //     }
+  //     return super.submit(value);
+  //   }
 
-    if (this.kind === 'add') {
-      const result = await directusClient.request(createItem(this.collection, value));
-      await directusClient.request(
-        updateItem(this.collection, result.id, {
-          biostar_user: detectBiostarUser(result.id),
-        }),
-      );
-      return {};
-    }
+  //   if (this.kind === 'add') {
+  //     const result = await directusClient.request(createItem(this.collection, value));
+  //     await directusClient.request(
+  //       updateItem(this.collection, result.id, {
+  //         biostar_user: detectBiostarUser(result.id),
+  //       }),
+  //     );
+  //     return {};
+  //   }
 
-    throw new Error('unimplemented');
-  }
+  //   throw new Error('unimplemented');
+  // }
 }

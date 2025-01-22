@@ -1,4 +1,4 @@
-import { BiostarRequest } from '../BiostarRequest.js';
+import type { BiostarRequest } from '../BiostarRequest.js';
 
 export function createQr(cardId: string): BiostarRequest {
   return {
@@ -17,7 +17,7 @@ export function createQr(cardId: string): BiostarRequest {
         ],
       },
     },
-    mapResult: async(resp) => {
+    mapResult: async (resp) => {
       const result = await resp.json();
       return result.CardCollection.rows[0];
     },

@@ -1,11 +1,13 @@
 import { defineHook } from '@directus/extensions-sdk';
 
+const DIRECTUS_BASE_URL = 'http://localhost:8055';
+
 export const autoSync = defineHook(async (hooks, ctx) => {
   const logger = ctx.logger;
 
   async function syncAdminEvents() {
     try {
-      const resp = await fetch('http://localhost:8055/ipms/sync/adminevent');
+      const resp = await fetch(`${DIRECTUS_BASE_URL}/ipms/sync/adminevent`);
       if (!resp.ok) {
         const body = await resp.json();
         throw new Error(`resp error: ${body.message}`);
@@ -18,7 +20,7 @@ export const autoSync = defineHook(async (hooks, ctx) => {
 
   async function syncCpEvents() {
     try {
-      const resp = await fetch('http://localhost:8055/ipms/sync/cpevent');
+      const resp = await fetch(`${DIRECTUS_BASE_URL}/ipms/sync/cpevent`);
       if (!resp.ok) {
         const body = await resp.json();
         throw new Error(`resp error: ${body.message}`);

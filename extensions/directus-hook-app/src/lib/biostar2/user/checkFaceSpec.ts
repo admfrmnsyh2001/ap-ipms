@@ -1,4 +1,4 @@
-import { BiostarRequest } from '../BiostarRequest.js';
+import type { BiostarRequest } from '../BiostarRequest.js';
 
 export interface FaceSpec {
   image: string;

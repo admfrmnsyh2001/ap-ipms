@@ -25,7 +25,7 @@ services:
       WEBSOCKETS_ENABLED: true
       EMAIL_VERIFY_SETUP: true
       EMAIL_TRANSPORT: "smtp"
-      EMAIL_SMTP_HOST: "mailhog"
+      EMAIL_SMTP_HOST: "mailpit"
       EMAIL_SMTP_PORT: 1025
       CORS_ENABLED: 'true'
       CORS_ORIGIN: '*'
@@ -35,7 +35,7 @@ services:
       CORS_CREDENTIALS: 'true'
       CORS_MAX_AGE: '180000'
       EXTENSIONS_AUTO_RELOAD: true
-      APP_CENTRAL_URL: "https://localhost:8443"
+      APP_CENTRAL_URL: "http://localhost:8055"
       # APP_CENTRAL_URL: "https://192.168.18.15:8443" 
       APP_CENTRAL_TOKEN: "EVr8AUmcTJrtc3Z0fcXFI2zGgQE53I5J"
       APP_LOCAL: "AT" # AT
@@ -67,6 +67,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
-  mailhog:
+  mailpit:
     restart: always
-    image: mailhog/mailhog
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - 8025:8025
+      - 1025:1025
+    environment:
+      MP_MAX_MESSAGES: 5000
+      # MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1

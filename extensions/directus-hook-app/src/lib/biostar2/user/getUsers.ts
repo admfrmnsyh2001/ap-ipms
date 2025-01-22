@@ -1,4 +1,4 @@
-import { BiostarRequest } from '../BiostarRequest.js';
+import type { BiostarRequest } from '../BiostarRequest.js';
 
 export interface CreateUserParam {
   groupId?: string;
@@ -10,21 +10,21 @@ export function getUsers(param?: CreateUserParam): BiostarRequest {
   const queryArr: string[] = [];
 
   if (param?.groupId !== undefined) {
-    queryArr.push('group_id=' + param.groupId);
+    queryArr.push(`group_id=${param.groupId}`);
   }
 
   if (param?.limit !== undefined) {
-    queryArr.push('limit=' + param.limit);
+    queryArr.push(`limit=${param.limit}`);
   }
 
   if (param?.offset !== undefined) {
-    queryArr.push('offset=' + param.offset);
+    queryArr.push(`offset=${param.offset}`);
   }
 
   return {
     method: 'GET',
     url: `/users?${queryArr.join('&')}`,
-    mapResult: async(resp) => {
+    mapResult: async (resp) => {
       const result = await resp.json();
       return result.UserCollection.rows;
     },
