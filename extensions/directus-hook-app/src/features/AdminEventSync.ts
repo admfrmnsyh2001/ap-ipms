@@ -129,7 +129,7 @@ export class AdminEventSync {
     if (evt.collection === 'driver') {
       const manager = new BiostarUserManager(this.ctx);
 
-      const userId = (row.id + 1000).toString();
+      const userId = (Number(row.id) + 1000).toString();
       await manager.ensure({
         userId,
         name: row.name,
@@ -154,7 +154,7 @@ export class AdminEventSync {
       const row = await repo.readOne(evt.key);
       const manager = new BiostarUserManager(this.ctx);
 
-      const userId = (row.id + 1000).toString();
+      const userId = (Number(row.id) + 1000).toString();
       await manager.ensure({
         userId,
         name: row.name,
@@ -178,7 +178,7 @@ export class AdminEventSync {
     if (evt.collection === 'driver') {
       const manager = new BiostarUserManager(this.ctx);
 
-      const userId = (evt.key + 1000).toString();
+      const userId = (Number(evt.key) + 1000).toString();
       await manager.remove(userId);
     }
   }
