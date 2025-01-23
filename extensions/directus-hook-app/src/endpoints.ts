@@ -61,7 +61,7 @@ export default defineEndpoint({
           DATE(DATETIME(DATETIME(at/1000, 'unixepoch'), '+07:00')) date_at, 
           e.*,
           vehicle.license_plate
-        FROM cpevent e
+        FROM central_cpevent e
         LEFT JOIN vehicle ON e.vehicle = vehicle.id
         WHERE (date_at BETWEEN ? AND ?)
         AND ${wheres.join(' AND ')}
@@ -97,7 +97,7 @@ export default defineEndpoint({
           SELECT id, 
             DATE(DATETIME(DATETIME(at/1000, 'unixepoch'), '+07:00')) date_at, 
             type, name 
-          FROM cpevent
+          FROM central_cpevent
           WHERE date_at BETWEEN ? AND ?
         )
         GROUP BY date_at, type, name;

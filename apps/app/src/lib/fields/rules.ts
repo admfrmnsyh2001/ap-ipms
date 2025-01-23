@@ -2,11 +2,12 @@ import type { Rule } from './Rule.js';
 
 export const numeric = <T>(message = 'invalid'): Rule<T> => {
   return (value) => {
-    if (typeof value !== 'string') {
-      return message;
-    }
+    const sv = `${value}`;
+    // if (typeof value !== 'string') {
+    //   return message;
+    // }
 
-    const matches = /^\d+$/.exec(value);
+    const matches = /^\d+$/.exec(sv);
     if (!matches) {
       return message;
     }

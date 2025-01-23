@@ -103,23 +103,28 @@ export class Home extends LitElement {
         ${this.renderActions()}
 
         <div class="mb-3 row">
-          <div class="col">
-            <label>${t('Today In')}</label>
-            <div class="statbox rounded border p-3 text-center alert alert-light">
-              ${this.todayStat.in}
-            </div>
-          </div>
-
-          <div class="col">
-            <label>${t('Today Out')}</label>
-            <div class="statbox rounded border p-3 text-center alert alert-light">
-              ${this.todayStat.out} 
-            </div>
-          </div>
-          
+          ${this.renderTodayStat()}
           ${this.renderBypass()}
         </div>
 
+      </div>
+    `;
+  }
+
+  private renderTodayStat() {
+    return html`
+      <div class="col">
+        <label>${t('Today In')}</label>
+        <div class="statbox rounded border p-3 text-center alert alert-light">
+          ${this.todayStat.in}
+        </div>
+      </div>
+
+      <div class="col">
+        <label>${t('Today Out')}</label>
+        <div class="statbox rounded border p-3 text-center alert alert-light">
+          ${this.todayStat.out} 
+        </div>
       </div>
     `;
   }
