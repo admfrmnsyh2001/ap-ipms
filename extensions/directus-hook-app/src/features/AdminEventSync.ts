@@ -162,13 +162,13 @@ export class AdminEventSync {
     const userId = generateBiostarUserId(evt.key);
     const repo = await lookupRepository(this.ctx, 'driver');
 
-    if (evt.name === 'ItemCreated') {
+    const driver = await repo.readOne(evt.key);
+
+    if (!driver.biostar_user) {
       await repo.updateOne(evt.key, { biostar_user: userId }, { emitEvents: false });
     }
 
     try {
-      const driver = await repo.readOne(evt.key);
-
       const manager = new BiostarUserManager(this.ctx);
       await manager.ensure({
         userId,
