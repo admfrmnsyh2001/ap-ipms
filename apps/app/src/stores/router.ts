@@ -51,7 +51,7 @@ router.use(
 
 router.route(
   '/',
-  lazy(() => import('../features/common/Home.js')),
+  lazy(() => import('../features/admin/Home.js')),
 );
 
 router.route(
