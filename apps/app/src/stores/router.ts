@@ -40,7 +40,7 @@ router.use(
     ignore: (path) => {
       if (path === '/login') return true;
       if (path === '/chgpwd') return true;
-      if (path === '/op/login') return true;
+      if (path.startsWith('/op/login')) return true;
       if (path === '/op/config') return true;
       if (path.startsWith('/pub/')) return true;
       return false;
@@ -217,6 +217,11 @@ router.route(
 router.route(
   '/op/login',
   lazy(() => import('../features/op/Login.js')),
+);
+
+router.route(
+  '/op/login/pin',
+  lazy(() => import('../features/op/LoginPin.js')),
 );
 
 router.route(
