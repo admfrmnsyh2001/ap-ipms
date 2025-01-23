@@ -19,7 +19,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
   protected abstract renderTableColumns(): unknown;
   protected abstract load(query: Query): Promise<QueryResult<T>>;
 
-  private query: Query = {};
+  protected query: Query = {};
 
   @state()
   protected actions: ListAction[] = [];
@@ -77,19 +77,7 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
           </div>
         </div>
 
-        <div class="d-flex mb-3">
-          <div class="flex-grow-1">
-            <div ?hidden=${!this.selectedItems.length}>
-              ${this.renderBulkActions()}
-            </div>
-          </div>
-          <div class="me-3 d-flex align-items-center">
-            ${this.items?.length ?? 0} ${this.count ? ` of ${this.count}` : ''} items
-          </div>
-          <div>
-            ${this.renderSearch()}
-          </div>
-        </div>
+        ${this.renderToolbar()}
 
         <div class="mb-3">
           <c-table
@@ -102,6 +90,29 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
             ${this.renderTableColumns()}
           </c-table>
         </div>
+      </div>
+    `;
+  }
+
+  protected renderToolbar(): unknown {
+    return html`
+      <div class="d-flex mb-3">
+        <div class="flex-grow-1">
+          <div ?hidden=${!this.selectedItems.length}>
+            ${this.renderBulkActions()}
+          </div>
+        </div>
+
+        ${this.renderInfo()}
+        ${this.renderSearch()}
+      </div>
+    `;
+  }
+
+  protected renderInfo(): unknown {
+    return html`
+      <div class="me-3 d-flex align-items-center">
+        ${this.items?.length ?? 0} ${this.count ? ` of ${this.count}` : ''} items
       </div>
     `;
   }
@@ -215,7 +226,9 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
 
   protected renderSearch(): unknown {
     return html`
-      <c-search .value=${this.query.search ?? ''} @search=${this.onSearch}></c-search>
+      <div>
+        <c-search .value=${this.query.search ?? ''} @search=${this.onSearch}></c-search>
+      </div>
     `;
   }
 
@@ -293,8 +306,17 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
 
 function toQuery(urlQuery: Record<string, string>): Query {
   const query: Query = {};
+
   if (urlQuery._search) {
     query.search = urlQuery._search;
   }
+
+  const filter = { ...urlQuery };
+  // biome-ignore lint/performance/noDelete: <explanation>
+  delete filter._search;
+  if (Object.keys(filter).length !== 0) {
+    query.filter = filter;
+  }
+
   return query;
 }

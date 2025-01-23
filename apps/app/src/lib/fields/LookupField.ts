@@ -16,7 +16,7 @@ export class LookupField extends Field<string> {
   protected itemRenderer: LookupItemRenderer = (item: Record<string, unknown>) => {
     return html`
       <div>
-        ${item.name ?? item.id}
+        ${item[this.labelpath] ?? item.id}
       </div>
     `;
   };

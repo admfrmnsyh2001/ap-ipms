@@ -175,8 +175,23 @@ router.route(
 );
 
 router.route(
+  '/reports/summary',
+  lazy(() => import('../features/admin/ReportSummary.js')),
+);
+
+router.route(
+  '/reports/detail',
+  lazy(() => import('../features/admin/ReportDetail.js')),
+);
+
+router.route(
   '/spv/approval',
   lazy(() => import('../features/admin/ApprovalList.js')),
+);
+
+router.route(
+  '/temp',
+  lazy(() => import('../features/admin/TempList.js')),
 );
 
 router.route(

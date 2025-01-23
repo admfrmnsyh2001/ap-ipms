@@ -27,6 +27,112 @@ export default defineEndpoint({
 
     // as central
 
+    router.get('/reports/detail', async ({ query }, res) => {
+      const startDate = query.start_date;
+      const endDate = query.end_date;
+
+      const knex = ctx.database;
+
+      const args = [startDate, endDate];
+      const wheres = ['1'];
+
+      if (query.type) {
+        args.push(query.type);
+        wheres.push('e.type = ?');
+      }
+
+      if (query.name) {
+        args.push(query.name);
+        wheres.push('e.name = ?');
+      }
+
+      if (query.organization) {
+        args.push(query.organization);
+        wheres.push('e.organization = ?');
+      }
+
+      if (query.vehicle) {
+        args.push(query.vehicle);
+        wheres.push('e.vehicle = ?');
+      }
+
+      const sql = `
+        SELECT 
+          DATE(DATETIME(DATETIME(at/1000, 'unixepoch'), '+07:00')) date_at, 
+          e.*,
+          vehicle.license_plate
+        FROM cpevent e
+        LEFT JOIN vehicle ON e.vehicle = vehicle.id
+        WHERE (date_at BETWEEN ? AND ?)
+        AND ${wheres.join(' AND ')}
+      `;
+      const q = knex.raw(sql, args);
+      const rows = await q;
+
+      // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+      const items = rows.map((row: any) => {
+        row.at = new Date(row.at);
+        row.bus = row.bus ?? 0;
+        row.truck = row.truck ?? 0;
+        row.car = row.car ?? 0;
+        row.motorcycle = row.motorcycle ?? 0;
+        row.other = row.other ?? 0;
+        return row;
+      });
+
+      res.send({
+        items,
+      });
+    });
+
+    router.get('/reports/summary', async ({ query }, res) => {
+      const startDate = query.start_date;
+      const endDate = query.end_date;
+
+      const knex = ctx.database;
+      const rows = await knex.raw(
+        `
+        SELECT date_at, type, name, COUNT(id) as count
+        FROM (
+          SELECT id, 
+            DATE(DATETIME(DATETIME(at/1000, 'unixepoch'), '+07:00')) date_at, 
+            type, name 
+          FROM cpevent
+          WHERE date_at BETWEEN ? AND ?
+        )
+        GROUP BY date_at, type, name;
+      `,
+        [startDate, endDate],
+      );
+
+      // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+      const items: any[] = [];
+      // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+      let item: any;
+      for (const row of rows) {
+        if (item?.date_at !== row.date_at) {
+          item = {
+            date_at: row.date_at,
+            in_NormalChecked: 0,
+            in_ExpiredChecked: 0,
+            in_TemporaryChecked: 0,
+            in_BypassChecked: 0,
+            out_NormalChecked: 0,
+            out_ExpiredChecked: 0,
+            out_TemporaryChecked: 0,
+            out_BypassChecked: 0,
+          };
+          items.push(item);
+        }
+
+        item[`${row.type}_${row.name}`] = row.count;
+      }
+
+      res.send({
+        items,
+      });
+    });
+
     router.get('/central/cpevent', async (rCtx, res) => {
       const local = rCtx.query.local as string;
       if (!local) {

@@ -85,16 +85,16 @@ export function createMenu(): MenuGroup[] {
       hidden: () => auth.claims()?.role.name !== 'Administrator',
       items: [
         {
-          active: () => router.ctx.path.startsWith('/reports/daily'),
-          url: router.link('/reports/daily'),
-          label: t('Daily'),
+          active: () => router.ctx.path.startsWith('/reports/summary'),
+          url: router.link('/reports/summary'),
+          label: t('Summary'),
           icon: 'list-task',
         },
         {
-          active: () => router.ctx.path.startsWith('/reports/monthly'),
-          url: router.link('/reports/monthly'),
-          label: t('Monthly'),
-          icon: 'calendar',
+          active: () => router.ctx.path.startsWith('/reports/detail'),
+          url: router.link('/reports/detail'),
+          label: t('Detail'),
+          icon: 'list-task',
         },
       ],
     },
