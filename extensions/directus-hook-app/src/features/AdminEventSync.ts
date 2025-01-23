@@ -166,28 +166,36 @@ export class AdminEventSync {
       await repo.updateOne(evt.key, { biostar_user: userId }, { emitEvents: false });
     }
 
-    const driver = await repo.readOne(evt.key);
+    try {
+      const driver = await repo.readOne(evt.key);
 
-    const manager = new BiostarUserManager(this.ctx);
-    await manager.ensure({
-      userId,
-      name: driver.name,
-      valid_from: driver.valid_from,
-      valid_to: driver.valid_to,
-    });
-
-    if (evt.payload.photo) {
-      await manager.changeFaceTemplate({
+      const manager = new BiostarUserManager(this.ctx);
+      await manager.ensure({
         userId,
-        photo: driver.photo,
+        name: driver.name,
+        valid_from: driver.valid_from,
+        valid_to: driver.valid_to,
       });
+
+      if (evt.payload.photo) {
+        await manager.changeFaceTemplate({
+          userId,
+          photo: driver.photo,
+        });
+      }
+    } catch (err) {
+      console.error('process driver ensure biostar user failed', err);
     }
   }
 
   private async processDriverRemoveBiostarUser(evt: AdminEvent) {
-    const userId = generateBiostarUserId(evt.key);
-    const manager = new BiostarUserManager(this.ctx);
-    await manager.remove(userId);
+    try {
+      const userId = generateBiostarUserId(evt.key);
+      const manager = new BiostarUserManager(this.ctx);
+      await manager.remove(userId);
+    } catch (err) {
+      console.error('process driver remove biostar user failed', err);
+    }
   }
 
   private async processItemFiles(evt: AdminEvent) {
