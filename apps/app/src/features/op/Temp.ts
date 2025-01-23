@@ -12,7 +12,6 @@ import { createItem, readItems } from '@directus/sdk';
 import { Toast } from '@lib/components/Toast.js';
 import { RecordField } from '@lib/fields/RecordField.js';
 import { auth } from '@stores/auth.js';
-import { ApprovalSender } from './ApprovalSender.js';
 import { device } from '@stores/device.js';
 
 type Item = Record<string, unknown>;
@@ -195,52 +194,20 @@ export class Temp extends OpPage {
       throw new Error('not login');
     }
 
-    this.status = 'need approval';
-    Toast.open(t('approval requested'));
-
-    const sender = new ApprovalSender(directusClient, {
-      type: 'Temp',
-      checkpoint: device.checkpointId,
-      payload: {
-        temp: this.item,
-        check: model,
-      },
-      created_by: user,
-    });
-
-    const result = await sender.send();
-
-    if (result.status === 'rejected') {
-      Toast.open('rejected', { variant: 'danger' });
-      this.status = 'rejected';
-      return;
-    }
-
-    await directusClient.request(
-      createItem('cpevent', {
-        name: 'TemporaryChecked',
+    const { id } = await directusClient.request(
+      createItem('approval', {
+        type: 'Temp',
         checkpoint: device.checkpointId,
-        type: device.checkpointData.type,
-        by: auth.claims()?.id,
-        bus: model.bus,
-        truck: model.truck,
-        car: model.car,
-        motorcycle: model.motorcycle,
-        other: model.other,
-        approved_by: result.by,
-        at: new Date(),
         payload: {
-          temp: this.item.id,
-          evidence_1: model.evidence_1,
-          evidence_2: model.evidence_2,
+          temp: this.item,
+          check: model,
         },
+        created_by: user,
+        created_at: new Date(),
       }),
     );
 
-    this.status = 'clear';
-
-    this.router.push('/op');
-    Toast.open(t('activity added'));
+    this.router.push(`/op/wait-approval?id=${id}`);
   }
 
   private renderSearch() {

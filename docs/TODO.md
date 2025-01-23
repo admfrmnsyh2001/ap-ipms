@@ -4,6 +4,7 @@
 
 ## Op Dev
 
+- bikin di biostar expired
 - input pin saat login pake yg lebih bagus
 
 ## Later 

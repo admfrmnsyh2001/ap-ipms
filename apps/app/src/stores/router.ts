@@ -233,3 +233,8 @@ router.route(
   '/op/temp',
   lazy(() => import('../features/op/Temp.js')),
 );
+
+router.route(
+  '/op/wait-approval',
+  lazy(() => import('../features/op/WaitApproval.js')),
+);

@@ -36,9 +36,7 @@ interface DriverCheck {
 
 interface Clearance {
   checkpoint: string;
-  type: 'in' | 'out';
   by: string;
-  approved_by?: string;
 }
 
 type CheckStatus = 'unknown' | 'ok' | 'invalid' | 'expired';
@@ -136,57 +134,6 @@ export class CheckSession {
     session.driverCheck = driverCheck;
 
     return session;
-  }
-
-  clear(clearance: Clearance) {
-    if (!this.organization) {
-      throw new Error('invalid organization');
-    }
-
-    if (!this.vehicle) {
-      throw new Error('invalid vehicle');
-    }
-
-    if (!this.driver) {
-      throw new Error('invalid driver');
-    }
-
-    let clearanceStatus = this.clearanceStatus;
-    if (clearanceStatus === 'need approval') {
-      if (!clearance.approved_by) {
-        throw new Error('need approval');
-      }
-
-      clearanceStatus = 'cleared';
-    }
-
-    if (clearanceStatus !== 'cleared') {
-      throw new Error('rejected by system');
-    }
-
-    const eventName = !clearance.approved_by ? 'NormalChecked' : 'ExpiredChecked';
-
-    return {
-      name: eventName,
-      checkpoint: clearance.checkpoint,
-      type: clearance.type,
-      organization: this.organization.id,
-      vehicle: this.vehicle.id,
-      driver: this.driver.id,
-      bus: this.vehicle.type === 'bus' ? 1 : 0,
-      truck: this.vehicle.type === 'truck' ? 1 : 0,
-      car: this.vehicle.type === 'car' ? 1 : 0,
-      motorcycle: this.vehicle.type === 'motorcycle' ? 1 : 0,
-      other: this.vehicle.type === 'other' ? 1 : 0,
-      // payload: {
-      //   organization: this.organization.id,
-      //   vehicle: this.vehicle.id,
-      //   driver: this.driver.id,
-      // },
-      approved_by: clearance.approved_by,
-      by: clearance.by,
-      at: new Date(),
-    };
   }
 
   private clone(): CheckSession {

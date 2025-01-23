@@ -40,7 +40,7 @@ export class BiostarUserManager {
     const client = await lookupBiostarClient(this.ctx);
     const bUser = await this.getUser(client, user.userId);
     const start = new Date(user.valid_from).toJSON();
-    const expiry = new Date(new Date(user.valid_to).getTime() + 1000 * 60 * 60 * 24).toJSON();
+    const expiry = new Date(`${new Date().getFullYear()}-12-31 23:59:59`).toJSON();
 
     if (bUser) {
       await client.request({

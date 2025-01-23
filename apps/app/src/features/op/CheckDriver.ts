@@ -13,7 +13,6 @@ import { RecordField } from '@lib/fields/RecordField.js';
 import { FaceRecognizer } from './FaceRecognizer.js';
 import { device } from '@stores/device.js';
 import { auth } from '@stores/auth.js';
-import { ApprovalSender } from './ApprovalSender.js';
 import './CheckStatus.js';
 import type { CheckSession } from './CheckSession.js';
 
@@ -190,30 +189,56 @@ export class CheckDriver extends OpPage {
       throw new Error('not login');
     }
 
-    this.session = this.session.checkDriver({});
-
     try {
-      const approvedBy = await this.getApprovedBy();
-      const event = this.session.clear({
-        checkpoint: device.checkpointId,
-        type: device.checkpointData.type,
-        by: user,
-        approved_by: approvedBy,
-      });
+      this.session = this.session.checkDriver({});
 
-      await directusClient.request(createItem('cpevent', event));
-
-      this.router.push('/op');
-      Toast.open(t('activity added'));
+      await this.finalize();
     } catch (err) {
       console.error('err', err);
       Toast.error(err);
     }
   }
 
-  private async getApprovedBy(): Promise<string | undefined> {
+  private async finalize() {
+    if (this.session.clearanceStatus === 'cleared') {
+      if (!this.session.vehicle || !this.session.organization || !this.session.driver) {
+        throw new Error('invalid data');
+      }
+
+      const user = auth.claims()?.id;
+      if (!user) {
+        throw new Error('not login');
+      }
+
+      await directusClient.request(
+        createItem('cpevent', {
+          name: 'NormalChecked',
+          checkpoint: device.checkpointId,
+          type: device.checkpointData.type,
+          organization: this.session.organization.id,
+          vehicle: this.session.vehicle.id,
+          driver: this.session.driver.id,
+          bus: this.session.vehicle.type === 'bus' ? 1 : 0,
+          truck: this.session.vehicle.type === 'truck' ? 1 : 0,
+          car: this.session.vehicle.type === 'car' ? 1 : 0,
+          motorcycle: this.session.vehicle.type === 'motorcycle' ? 1 : 0,
+          other: this.session.vehicle.type === 'other' ? 1 : 0,
+          by: user,
+          at: new Date(),
+          payload: {
+            evidence_1: this.session.vehicleCheck?.evidence_1,
+            evidence_2: this.session.vehicleCheck?.evidence_2,
+          },
+        }),
+      );
+
+      this.router.push('/op');
+      Toast.open(t('normal activity added'));
+      return;
+    }
+
     if (this.session.clearanceStatus !== 'need approval') {
-      return undefined;
+      throw new Error('rejected by system');
     }
 
     const user = auth.claims()?.id;
@@ -221,10 +246,8 @@ export class CheckDriver extends OpPage {
       throw new Error('not login');
     }
 
-    const toast = Toast.open(t('approval requested'), { duration: 0 });
-
-    try {
-      const sender = new ApprovalSender(directusClient, {
+    const { id } = await directusClient.request(
+      createItem('approval', {
         type: 'Expired',
         checkpoint: device.checkpointId,
         payload: {
@@ -237,17 +260,11 @@ export class CheckDriver extends OpPage {
           driverCheck: this.session.driverCheck,
         },
         created_by: user,
-      });
+        created_at: new Date(),
+      }),
+    );
 
-      const approval = await sender.send();
-
-      if (approval.status === 'rejected') {
-        throw new Error('rejected');
-      }
-      return approval.by;
-    } finally {
-      toast.close();
-    }
+    this.router.push(`/op/wait-approval?id=${id}`);
   }
 
   private async onFormSubmit(evt: Event) {
@@ -270,22 +287,12 @@ export class CheckDriver extends OpPage {
       throw new Error('not login');
     }
 
-    this.session = this.session.checkDriver({
-      document: model.document,
-    });
     try {
-      const approvedBy = await this.getApprovedBy();
-      const event = this.session.clear({
-        checkpoint: device.checkpointId,
-        type: device.checkpointData.type,
-        by: user,
-        approved_by: approvedBy,
+      this.session = this.session.checkDriver({
+        document: model.document,
       });
 
-      await directusClient.request(createItem('cpevent', event));
-
-      this.router.push('/op');
-      Toast.open(t('activity added'));
+      await this.finalize();
     } catch (err) {
       console.error('err', err);
       Toast.error(err);

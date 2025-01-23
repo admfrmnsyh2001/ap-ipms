@@ -44,6 +44,69 @@ export const captureCpEvents = defineHook((hooks, ctx) => {
     await rb.open(checkpoint.rb_ip);
   });
 
+  hooks.action('approval.items.update', async (meta) => {
+    if (meta.payload.status !== 'approved') {
+      return;
+    }
+
+    const approvalRepo = await lookupRepository(ctx, 'approval');
+    const approval = await approvalRepo.readOne(meta.keys[0], {
+      fields: ['*', 'checkpoint.*'],
+    });
+    if (!approval) {
+      return;
+    }
+
+    const cpeRepo = await lookupRepository(ctx, 'cpevent');
+    if (approval.type === 'Expired') {
+      await cpeRepo.createOne({
+        name: 'ExpiredChecked',
+        checkpoint: approval.checkpoint.id,
+        type: approval.checkpoint.type,
+        organization: approval.payload.organization.id,
+        vehicle: approval.payload.vehicle.id,
+        driver: approval.payload.driver.id,
+        bus: approval.payload.vehicle.type === 'bus' ? 1 : 0,
+        truck: approval.payload.vehicle.type === 'truck' ? 1 : 0,
+        car: approval.payload.vehicle.type === 'car' ? 1 : 0,
+        motorcycle: approval.payload.vehicle.type === 'motorcycle' ? 1 : 0,
+        other: approval.payload.vehicle.type === 'other' ? 1 : 0,
+        by: approval.created_by,
+        approved_by: approval.by,
+        at: approval.at,
+        payload: {
+          evidence_1: approval.payload.vehicleCheck.evidence_1,
+          evidence_2: approval.payload.vehicleCheck.evidence_2,
+          vehicle_doc: approval.payload.vehicleCheck?.document,
+          driver_doc: approval.payload.driverCheck?.document,
+        },
+      });
+      return;
+    }
+
+    if (approval.type === 'Temp') {
+      await cpeRepo.createOne({
+        name: 'TemporaryChecked',
+        checkpoint: approval.checkpoint.id,
+        type: approval.checkpoint.type,
+        bus: approval.payload.check.bus ?? 0,
+        truck: approval.payload.check.truck ?? 0,
+        car: approval.payload.check.car ?? 0,
+        motorcycle: approval.payload.check.motorcycle ?? 0,
+        other: approval.payload.check.other ?? 0,
+        by: approval.created_by,
+        approved_by: approval.by,
+        at: approval.at,
+        payload: {
+          temp: approval.payload.temp.id,
+          evidence_1: approval.payload.check.evidence_1,
+          evidence_2: approval.payload.check.evidence_2,
+        },
+      });
+      return;
+    }
+  });
+
   hooks.action('bypass.items.update', async (meta) => {
     const key = meta.keys[0];
     if (!key) {
