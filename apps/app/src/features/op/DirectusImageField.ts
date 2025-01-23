@@ -61,7 +61,6 @@ export class DirectusImageField extends Field<string> {
 
       try {
         const formData = new FormData();
-        // formData.append('file_1_property', 'Value');
         formData.append('file', file);
 
         const uploadedFile = await directusClient.request(uploadFiles(formData));
@@ -71,14 +70,11 @@ export class DirectusImageField extends Field<string> {
           throw new Error('invalid file');
         }
 
-        // show preview
         const reader = new FileReader();
         reader.onloadend = () => {
           this.previewSrc = reader.result as string;
         };
         reader.readAsDataURL(file);
-
-        // console.log(uploadedFile);
 
         this.status = `${uploadedFile.filename_download} (${uploadedFile.type})`;
 
@@ -89,48 +85,6 @@ export class DirectusImageField extends Field<string> {
         this.error = `uploading error: ${errMessage}`;
         this.status = '';
       }
-      // const formData = new FormData();
-      // formData.set('bucket', this.bucket);
-      // for (const file of files) {
-      //   if (!file) {
-      //     continue;
-      //   }
-
-      //   if (this.preview) {
-      //     const reader = new FileReader();
-      //     reader.onloadend = () => {
-      //       this.previewSrc = reader.result as string;
-      //     };
-      //     reader.readAsDataURL(file);
-      //   }
-
-      //   formData.append('file', file);
-      // }
-
-      // try {
-      //   const resp = await fetch(this.uploadurl, {
-      //     method: 'POST',
-      //     headers: {
-      //       ...this.headers,
-      //     },
-      //     body: formData,
-      //   });
-
-      //   if (!resp.ok) {
-      //     throw new Error(`${resp.status} ${resp.statusText}`);
-      //   }
-
-      //   const [file] = await resp.json();
-      //   const value = `${file.bucket}/${file.id}/${file.name}`;
-      //   this.updateValue(value);
-
-      //   this.status = `${file.name} uploaded`;
-      // } catch (err) {
-      //   console.error('upload err:', err);
-      //   const errMessage = err instanceof Error ? err.message : `${err}`;
-      //   this.error = `uploading error: ${errMessage}`;
-      //   this.status = '';
-      // }
     });
   }
 

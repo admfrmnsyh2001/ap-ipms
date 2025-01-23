@@ -71,11 +71,9 @@ function detectStringType(input: string) {
     return 'dec';
   }
 
-  // Cek jika string adalah heksadesimal
   if (/^[0-9a-fA-F]+$/.test(input)) {
     return 'hex';
   }
 
-  // Jika bukan keduanya
   return 'unknown';
 }

@@ -6,8 +6,6 @@ import '@lib/fields/TextareaField.js';
 import './DirectusFileField.js';
 import './DirectusLookupField.js';
 import { CrudForm } from './CrudForm.js';
-import { directusClient } from '@stores/directusClient.js';
-import { createItem, updateItem } from '@directus/sdk';
 
 @customElement('a-driver-add')
 export class DriverAdd extends CrudForm {
@@ -96,31 +94,16 @@ export class DriverAdd extends CrudForm {
           ></f-textarea-field>
         </div>
       </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <f-text-field
+            name="biostar_user"
+            label=${t('Biostar User')}
+            disabled
+          ></f-text-field>
+        </div>
+      </div>
     `;
   }
-
-  // protected async submit(value: Record<string, unknown>): Promise<Record<string, string>> {
-  //   function detectBiostarUser(id: number) {
-  //     return (Number(id) + 1000).toString();
-  //   }
-
-  //   if (this.kind === 'edit') {
-  //     if (!value.biostar_user) {
-  //       value.biostar_user = detectBiostarUser(value.id as number);
-  //     }
-  //     return super.submit(value);
-  //   }
-
-  //   if (this.kind === 'add') {
-  //     const result = await directusClient.request(createItem(this.collection, value));
-  //     await directusClient.request(
-  //       updateItem(this.collection, result.id, {
-  //         biostar_user: detectBiostarUser(result.id),
-  //       }),
-  //     );
-  //     return {};
-  //   }
-
-  //   throw new Error('unimplemented');
-  // }
 }

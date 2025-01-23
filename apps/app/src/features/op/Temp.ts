@@ -168,7 +168,6 @@ export class Temp extends OpPage {
           </div>
         </form>
       </div>
-
     `;
   }
 
@@ -267,7 +266,9 @@ export class Temp extends OpPage {
         >
           <c-table-column name="name" label=${t('Name')} .renderer=${(item: Item) => this.renderLink(item)}></c-table-column>
           <c-table-column name="organization" label=${t('Organization')}></c-table-column>
-          <c-table-column name="notes" label=${t('Notes')} width="300"></c-table-column>
+          <c-table-column name="start_date" label=${t('Start')}></c-table-column>
+          <c-table-column name="end_date" label=${t('End')}></c-table-column>
+          <!-- <c-table-column name="notes" label=${t('Notes')} width="300"></c-table-column> -->
         </c-table>
       </div>
     `;
@@ -298,8 +299,15 @@ export class Temp extends OpPage {
   private async search(search?: string) {
     const toast = Toast.open(t('searching...'), { duration: 0 });
 
+    const now = new Intl.DateTimeFormat('en-CA').format(new Date());
+
     // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-    const query: any = {};
+    const query: any = {
+      filter: {
+        start_date: { _lte: now },
+        end_date: { _gte: now },
+      },
+    };
     if (search) {
       query.search = search;
     }

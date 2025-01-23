@@ -1,39 +1,7 @@
 # Angkasa Pura IPMS
 
-## Development
+```js
 
-### Run API
+window.nfcTagCallback('B24FD4F5')
 
-```sh
-pnpm --filter api dev
 ```
-
-### Run App
-
-```sh
-pnpm --filter app dev
-```
-
-## TODO
-- api crud
-
-## API Layout
-
-- /api
-  - /items
-    - /:collection
-      - /:id
-  - /auth
-    - /login
-    - /refresh
-  - /storage
-    - /upload
-    - /files
-
-
-## Web
-
-- /login
-- /admin
-- /spv
-- /op

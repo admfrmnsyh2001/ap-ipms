@@ -32,12 +32,6 @@ export function createMenu(): MenuGroup[] {
           label: t('User'),
           icon: 'person',
         },
-        // {
-        //   active: () => router.ctx.path.startsWith('/role'),
-        //   url: router.link('/role'),
-        //   label: t('Role'),
-        //   icon: 'people',
-        // },
         {
           active: () => router.ctx.path.startsWith('/local'),
           url: router.link('/local'),
@@ -50,12 +44,6 @@ export function createMenu(): MenuGroup[] {
           label: t('Checkpoint'),
           icon: 'clipboard-check',
         },
-        // {
-        //   active: () => router.ctx.path.startsWith('/device'),
-        //   url: router.link('/device'),
-        //   label: t('Device'),
-        //   icon: 'pc-display',
-        // },
       ],
     },
 

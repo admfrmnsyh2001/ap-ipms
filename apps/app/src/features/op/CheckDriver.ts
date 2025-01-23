@@ -31,7 +31,8 @@ export class CheckDriver extends OpPage {
 
     try {
       this.session = checkRegistry.get();
-    } catch {
+    } catch (err) {
+      Toast.error(err);
       this.router.replace('/op');
       return;
     }
@@ -61,7 +62,7 @@ export class CheckDriver extends OpPage {
 
     const row = rows[0];
 
-    this.session = this.session?.setDriver({
+    this.session = this.session.setDriver({
       id: row.id,
       identity_no: row.identity_no,
       name: row.name,
@@ -93,7 +94,7 @@ export class CheckDriver extends OpPage {
   }
 
   private renderDetail() {
-    if (!this.session?.driver) {
+    if (!this.session.driver) {
       return html`
         <div class="alert alert-warning" role="alert">
           ${t('Ask driver to perform face recognition through the device.')}
@@ -142,7 +143,7 @@ export class CheckDriver extends OpPage {
   }
 
   private renderForm() {
-    if (!this.session?.driver) {
+    if (!this.session.driver) {
       return;
     }
 
@@ -163,8 +164,8 @@ export class CheckDriver extends OpPage {
         <f-record-field>
           <div class="mb-3">
             <op-image-field
-              name="ext_permit"
-              label=${t('Permit')}
+              name="document"
+              label=${t('Attached Document')}
               required
             ></op-image-field>
           </div>
@@ -192,11 +193,12 @@ export class CheckDriver extends OpPage {
     this.session = this.session.checkDriver({});
 
     try {
+      const approvedBy = await this.getApprovedBy();
       const event = this.session.clear({
         checkpoint: device.checkpointId,
         type: device.checkpointData.type,
         by: user,
-        approved_by: await this.getApprovedBy(),
+        approved_by: approvedBy,
       });
 
       await directusClient.request(createItem('cpevent', event));
@@ -268,15 +270,16 @@ export class CheckDriver extends OpPage {
       throw new Error('not login');
     }
 
-    this.session.checkDriver({
+    this.session = this.session.checkDriver({
       document: model.document,
     });
     try {
+      const approvedBy = await this.getApprovedBy();
       const event = this.session.clear({
         checkpoint: device.checkpointId,
         type: device.checkpointData.type,
         by: user,
-        approved_by: await this.getApprovedBy(),
+        approved_by: approvedBy,
       });
 
       await directusClient.request(createItem('cpevent', event));

@@ -15,6 +15,13 @@ export class FaceRecognizer {
   async start() {
     console.warn('face recognizer start');
 
+    // dev only
+    // console.warn('dev only');
+    // setTimeout(() => {
+    //   // this.cb('1015'); // ok
+    //   this.cb('1017'); // expired
+    // }, 1000);
+
     this.unsub = this.client.onWebSocket('message', (message) => {
       if (message.type === 'auth' && message.status === 'ok') {
         this.client.subscribe('biostar_event', {

@@ -17,4 +17,12 @@ export default defineHook(async (hooks, ctx) => {
     captureBiostarEvents(hooks, ctx);
     autoSync(hooks, ctx);
   }
+
+  test(hooks, ctx);
+});
+
+const test = defineHook(async (hooks, ctx) => {
+  // const client = await lookupBiostarClient(ctx);
+  // const user = await client.request(getUser('11'));
+  // console.log('>>>', user.name);
 });

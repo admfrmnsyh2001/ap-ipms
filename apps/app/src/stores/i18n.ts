@@ -39,7 +39,7 @@ export const i18n = new I18N({
 
     const loader = LOADERS[locale];
     if (!loader) {
-      console.error('locale loader not found,', locale);
+      console.warn('locale loader not found,', locale);
       htmlEl.lang = DEFAULT_LOCALE;
       return {};
     }

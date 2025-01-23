@@ -26,7 +26,6 @@ export class BiostarUserManager {
 
   constructor(private ctx: EndpointExtensionContext) {
     this.assetBaseUrl = DIRECTUS_BASE_URL;
-    // this.assetBaseUrl = ctx.env.APP_CENTRAL_URL;
     this.userGroup = ctx.env.APP_BIOSTAR_USER_GROUP || '1054';
   }
 

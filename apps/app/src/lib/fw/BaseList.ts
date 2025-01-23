@@ -287,8 +287,6 @@ export abstract class BaseList<T extends object = Record<string, unknown>> exten
 
   protected errorCallback(err: unknown) {
     console.error(err);
-    // const message = err instanceof Error ? err.message : `${err}`;
-    // Toast.open(message, { variant: 'danger' });
     Toast.error(err);
   }
 }

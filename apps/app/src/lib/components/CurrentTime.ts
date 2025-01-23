@@ -45,7 +45,7 @@ export function formatTimeOnly(time: Date) {
 
 export function formatDateOnly(time: Date) {
   const yyyy = time.getFullYear();
-  const mm = String(time.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-indexed month
+  const mm = String(time.getMonth() + 1).padStart(2, '0');
   const dd = String(time.getDate()).padStart(2, '0');
   return `${yyyy}-${mm}-${dd}`;
 }

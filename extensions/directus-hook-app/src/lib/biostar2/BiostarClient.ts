@@ -3,7 +3,7 @@ import type { BiostarRequest } from './BiostarRequest.js';
 import { WebSocket } from 'ws';
 
 export type ResultMapper<TResult> = (resp: Response) => TResult | Promise<TResult>;
-export type ErrorMapper = (err: unknown) => BiostarError | Promise<BiostarError>;
+export type ErrorMapper = (err: HttpError) => BiostarError | Promise<BiostarError>;
 
 export type SubscribeFn<T> = (data: T) => void;
 
@@ -150,7 +150,7 @@ export class BiostarClient {
     });
 
     if (!resp.ok) {
-      throw new BiostarError('unauthorized', 400);
+      throw new BiostarError('unauthorized', 401);
     }
 
     const sessionId = resp.headers.get('bs-session-id');
@@ -197,7 +197,7 @@ export class BiostarClient {
 
     try {
       if (!this.sessionId) {
-        throw new BiostarError('unauthorized');
+        throw new BiostarError('unauthorized', 401);
       }
 
       const fetchOptions = {
@@ -220,6 +220,14 @@ export class BiostarClient {
 
       return result;
     } catch (err) {
+      if (err instanceof HttpError === false) {
+        throw err;
+      }
+
+      if (err.response.status === 401) {
+        throw new BiostarError('unauthorized', 401);
+      }
+
       const mappedErr = await errorMapper(err);
       throw mappedErr;
     }

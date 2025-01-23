@@ -25,7 +25,6 @@ export class AdminImg extends LitElement {
   }
 
   loadKey() {
-    // const src = `${config.centralUrl}/assets/${this.key}`;
     const src = `${config.directusUrl}/assets/${this.key}`;
     const img = new Image();
     img.onload = () => {

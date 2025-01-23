@@ -25,7 +25,7 @@ export class ApprovalSender {
     );
 
     while (true) {
-      await sleep(5000);
+      await sleep(1000);
 
       const updated = await this.client.request(readItem('approval', row.id));
       if (updated.status) {

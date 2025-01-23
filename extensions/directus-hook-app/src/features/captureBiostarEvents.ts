@@ -42,29 +42,6 @@ export const captureBiostarEvents = defineHook(async (_, ctx) => {
         biostar_user: userId,
         at: new Date(),
       });
-
-      // data.Event = {
-      //   id: '0',
-      //   event_type_id: {
-      //     code: '4102',
-      //     name: 'VERIFY_SUCCESS_CARD',
-      //     description: '',
-      //     enable_alert: 'false',
-      //     alertable: 'false',
-      //     alert_name: '',
-      //     alert_message: '',
-      //   },
-      //   index: '412263',
-      //   datetime: '2025-01-19T18:58:18.00Z',
-      //   server_datetime: '2025-01-20T01:58:20.00Z',
-      //   device_id: { id: '575632058', name: 'WG01 Reader' },
-      //   user_id: { user_id: '11', name: 'Anes', photo_exists: 'false' },
-      //   tna_key: '0',
-      //   parameter: '-1',
-      //   is_dst: '0',
-      //   timezone: { half: '0', hour: '7', negative: '0' },
-      //   temperature: '0',
-      // };
       return;
     }
 
